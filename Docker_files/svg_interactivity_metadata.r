@@ -17,9 +17,6 @@ add_popovers <- function(svg, popover_data) {
     return(svg)
   }
   
-  # popover_data <- popover_data %>%
-  #   dplyr::arrange(start, end)
-  
   ###--- Extracting SVG elements info and data
   # Parse SVG
   doc <- xml2::read_xml(charToRaw(svg))
@@ -53,15 +50,65 @@ add_popovers <- function(svg, popover_data) {
   # Select just rect indices of rects aligned to tracks window
   track_rect_indices <- rect_info$index[
     track_rect_indices[which(
-      rect_info$x[track_rect_indices] == rect_info$x[track_rect_indices[1]])
-      ]]
-  # Exclude first rect (page rect), positioning line and gene tracks (last rect)
-  track_rect_indices <- track_rect_indices[c(-1,-2, -length(track_rect_indices))]
+      rect_info$x[track_rect_indices] == rect_info$x[track_rect_indices[1]])]]
   
+  
+  #### ADD HIC TRACK INTERACTIVE AREA
+  
+  
+  if ("hic" %in% names(popover_data$track.names)){
+   hic.area <- list(
+    x = rect_info$x[track_rect_indices[2]],
+    y = rect_info$y[track_rect_indices[2]],
+    width = rect_info$width[track_rect_indices[2]],
+    height = rect_info$y[track_rect_indices[2]] +
+      rect_info$y[track_rect_indices[3]]
+  )
+  
+   # Check boundaries
+    #print(hic.area)
+  
+    # Validate coordinates
+   stopifnot(
+    all(is.finite(unlist(hic.area))),
+    hic.area$width > 0,
+    hic.area$height > 0
+  )
+  
+
+  #Add independent interactive rectangle
+   hic_rect <- xml2::xml_add_child(
+    xml2::xml_root(doc),
+    "rect",
+    x = as.character(hic.area$x),
+    y = as.character(hic.area$y),
+    width = as.character(hic.area$width),
+    height = as.character(hic.area$height)
+    ## Add color for DEBUG
+    ,fill = "lightblue",
+    `fill-opacity` = "0.2",
+    stroke = "red",
+    `stroke-width` = "2",
+    `pointer-events` = "all"
+   )
+  # 
+  # # Add native SVG tooltip
+  # xml2::xml_add_child(
+  #   hic_rect,
+  #   "title",
+  #   "Hi-C track information"
+  # )
+  ## END DEBUG
+    }
+  
+  #### END HIC TRACK
+
+  # Exclude first rect (page rect), positioning line and gene tracks (last rect)
+  track_rect_indices <- track_rect_indices[c(-1, -2, -length(track_rect_indices))]
+
   # Keep selected rectangles
   track_rects <- rects[track_rect_indices]
   track_rect_info <- rect_info[track_rect_indices, ]
-  
   
   ##### To be commented after DEBUG HAS ended
   # Debugging output
@@ -69,13 +116,16 @@ add_popovers <- function(svg, popover_data) {
   #   "Number of selected track rectangles:",
   #   length(track_rects), "\n"
   # )
-  
   #print(track_rect_info)
+ # print(rect_info[track_rect_indices,])
   ##### END To be commented after DEBUG HAS ended
   
+  ### Exclude hic from names temporarily
+  track.names.tmp <- names(popover_data$track.names)[which(!names(popover_data$track.names) == "hic")] 
+
   ###--- Find BED peaks rectangles
   # Find track rectangles indices of BED tracks
-  bed_indices <- which(names(popover_data$track.names) == "bed")
+  bed_indices <- which(track.names.tmp == "bed")
   bed_rect_indices <- track_rect_info$index[bed_indices]
   bed_rect_info <- rect_info[bed_rect_indices, ]
   
@@ -104,7 +154,7 @@ add_popovers <- function(svg, popover_data) {
   
   ###--- Find CAT BED peaks rectangles
   # Find track rectangles indices of BED tracks
-  cat_indices <- which(names(popover_data$track.names) == "cat")
+  cat_indices <- which(track.names.tmp == "cat")
   cat_rect_indices <- track_rect_info$index[cat_indices]
   cat_rect_info <- rect_info[cat_rect_indices, ]
   
@@ -166,7 +216,7 @@ add_popovers <- function(svg, popover_data) {
     )
   
   # Find track rectangles indices of BEDPE tracks
-  bedpe_indices <- which(names(popover_data$track.names) == "bedpe")
+  bedpe_indices <- which(track.names.tmp == "bedpe")
   bedpe_rect_indices <- track_rect_info$index[bedpe_indices]
   bedpe_rect_info <- rect_info[bedpe_rect_indices, ]
   
@@ -209,7 +259,7 @@ add_popovers <- function(svg, popover_data) {
   )
   
   # Find track rectangles indices of GWAS tracks
-  gwas_indices <- which(names(popover_data$track.names) == "gwas")
+  gwas_indices <- which(track.names.tmp == "gwas")
   gwas_rect_indices <- track_rect_info$index[gwas_indices]
   gwas_rect_info <- rect_info[gwas_rect_indices, ]
   
@@ -245,10 +295,14 @@ add_popovers <- function(svg, popover_data) {
   # print(gwas_circle_info_list)
   #   # end debug
   
-  
   ###--- Add tooltip
   ## Track rectangles
-  tooltip_function(pop.element = track_rects,
+  all_track_rects <- as.list(track_rects)
+  # Add hic_rect as the first element only if Hi-C data are present
+  if ("hic" %in% names(popover_data$track.names)) {
+    all_track_rects <- c(list(hic_rect), all_track_rects)
+  }
+  tooltip_function(pop.element = all_track_rects,
                    pop.data = popover_data,
                    track.type = "names"
                    )
@@ -360,23 +414,23 @@ tooltip_function <- function(pop.element, pop.data, track.type){
     )
     
     # Apply red outline without changing other style properties !JUST FOR DEBUG!
-    # style <- xml2::xml_attr(
-    #   pop.element[[i]],
-    #   "style"
-    # )
-    # 
-    # style <- paste(
-    #   style,
-    #   "stroke: red !important;",
-    #   "stroke-width: 3px !important;",
-    #   "pointer-events: all;"
-    # )
-    # 
-    # xml2::xml_set_attr(
-    #   pop.element[[i]],
-    #   "style",
-    #   style
-    # )
+    style <- xml2::xml_attr(
+      pop.element[[i]],
+      "style"
+    )
+
+    style <- paste(
+      style,
+      "stroke: red !important;",
+      "stroke-width: 3px !important;",
+      "pointer-events: all;"
+    )
+
+    xml2::xml_set_attr(
+      pop.element[[i]],
+      "style",
+      style
+    )
     
     ## STOP DEBUG SECTION
     
@@ -413,7 +467,7 @@ tooltip_function <- function(pop.element, pop.data, track.type){
         "GWAS TRACK #", i,
         "\nPosition: ", pop.data$chrom[i], ":", pop.data$pos[i],
         "\nSNP ID: ", pop.data$snp[i],
-        "\np-adj: ", pop.data$p[i])
+        "\np-value: ", pop.data$p[i])
     } 
     
     
