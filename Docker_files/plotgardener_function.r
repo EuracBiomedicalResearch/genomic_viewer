@@ -238,7 +238,7 @@ plotgardener.shiny.function <- function(bw.file,
       if(nrow(hicDataChromRegion[[i]][1]) <= 1){} else {
         hicPlot <- QUIET( plotHicTriangle(data = hicDataChromRegion[[i]],
                                           zrange = c(0, 100), params = params,
-                                          y = 3.2*conv,  height = 3*conv) )
+                                          y = paste0(3.2*conv, "b"),  height = 3*conv) )
 
         ## Add text labels
         QUIET( plotText(
@@ -371,13 +371,18 @@ plotgardener.shiny.function <- function(bw.file,
     ## Assign x axis position
     x.pos  <-  16.45
     for (i in 1:length(cat.file)){
+      if(cat.collapse[i] == TRUE){
+        cat.track.h = 0.75
+        } else {
+        cat.track.h = 1.5}
       # bed positions
       QUIET(
         plotRanges(data = cat.file[i], collapse = cat.collapse[i],
                    fill = colorby("category",
                                   palette =  colorRampPalette(c(paletteer_d("ggthemr::flat"),
                                                                 paletteer_d("ggthemes::Nuriel_Stone"))[1:length(unique(read_delim(cat.file[i], "\t", col_names = T, show_col_types = F)$category))])),
-                   y = paste(0.75*conv, "b", sep=""), height = 0.75*conv,
+                   y = paste(cat.track.h*conv, "b", sep=""), height = cat.track.h*conv,
+                   spaceWidth = 0.005,
                    params = params) )
 
       ## Add text labels
@@ -388,7 +393,7 @@ plotgardener.shiny.function <- function(bw.file,
                  params = params) )
 
       ## Increment y coord
-      y.coord <- y.coord+(0.75*conv)
+      y.coord <- y.coord+(cat.track.h*conv)
 
       ## Calculate legend height
       cat.h <- (0.35*length(c(unique(read_delim(cat.file[i], "\t", col_names = T, show_col_types = F)$category)))*(conv+0.2))

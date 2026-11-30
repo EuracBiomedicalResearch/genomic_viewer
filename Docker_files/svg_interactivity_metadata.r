@@ -4,7 +4,7 @@
 # 1) In the popover_data$track.names variable the order of names reflects the order
 #    of the tracks in the plot: BW, BED, CAT, BEDPE, GWAS.
 
-add_popovers <- function(svg, popover_data) {
+add_popovers <- function(svg, popover_data, Start, End, cat.collapse) {
   
   ###--- Initial controls
   # Ensure SVG is a character string
@@ -55,8 +55,8 @@ add_popovers <- function(svg, popover_data) {
   
   #### ADD HIC TRACK INTERACTIVE AREA
   
-  
-  if ("hic" %in% names(popover_data$track.names)){
+  hic.there <- c("hic" %in% gsub("[0-9]", "", names(popover_data$track.names)))
+  if (hic.there){
    hic.area <- list(
     x = rect_info$x[track_rect_indices[2]],
     y = rect_info$y[track_rect_indices[2]],
@@ -74,33 +74,37 @@ add_popovers <- function(svg, popover_data) {
     hic.area$width > 0,
     hic.area$height > 0
   )
-  
+
 
   #Add independent interactive rectangle
-   hic_rect <- xml2::xml_add_child(
-    xml2::xml_root(doc),
-    "rect",
-    x = as.character(hic.area$x),
-    y = as.character(hic.area$y),
-    width = as.character(hic.area$width),
-    height = as.character(hic.area$height)
-    ## Add color for DEBUG
-    ,fill = "lightblue",
-    `fill-opacity` = "0.2",
-    stroke = "red",
-    `stroke-width` = "2",
-    `pointer-events` = "all"
-   )
-  # 
-  # # Add native SVG tooltip
-  # xml2::xml_add_child(
-  #   hic_rect,
-  #   "title",
-  #   "Hi-C track information"
-  # )
-  ## END DEBUG
-    }
-  
+   len.hic <- length(which(gsub("[0-9]", "", names(popover_data$track.names)) == "hic"))
+   hic_rect <- list()
+   for (h in 1:len.hic){
+     hic_rect[[h]] <- xml2::xml_add_child(
+       xml2::xml_root(doc),
+       "rect",
+       x = as.character(hic.area$x),
+       y = as.character(hic.area$y+((hic.area$height/len.hic)*(h-1))),
+       width = as.character(hic.area$width),
+       height = as.character(hic.area$height/len.hic)
+       ## Add color for DEBUG
+       ,fill = "lightblue",
+       `fill-opacity` = "0.2",
+       stroke = "red",
+       `stroke-width` = "2",
+       `pointer-events` = "all"
+     )
+     # 
+     # # Add native SVG tooltip
+     # xml2::xml_add_child(
+     #   hic_rect,
+     #   "title",
+     #   "Hi-C track information"
+     # )
+     ## END DEBUG
+   }
+   }
+
   #### END HIC TRACK
 
   # Exclude first rect (page rect), positioning line and gene tracks (last rect)
@@ -116,12 +120,12 @@ add_popovers <- function(svg, popover_data) {
   #   "Number of selected track rectangles:",
   #   length(track_rects), "\n"
   # )
-  #print(track_rect_info)
- # print(rect_info[track_rect_indices,])
+  # print(track_rect_info)
+  # print(rect_info[track_rect_indices,])
   ##### END To be commented after DEBUG HAS ended
   
   ### Exclude hic from names temporarily
-  track.names.tmp <- names(popover_data$track.names)[which(!names(popover_data$track.names) == "hic")] 
+  track.names.tmp <- names(popover_data$track.names)[which(!gsub("[0-9]", "", names(popover_data$track.names)) == "hic")] 
 
   ###--- Find BED peaks rectangles
   # Find track rectangles indices of BED tracks
@@ -165,8 +169,11 @@ add_popovers <- function(svg, popover_data) {
   for (i in seq_along(cat_indices)) {
     cat_peaks_info <- rect_info %>%
       dplyr::filter(
-        y == cat_rect_info$y[i],
-        height == cat_rect_info$height[i],
+        #y == cat_rect_info$y[i],
+        y >= cat_rect_info$y[i],
+        y <= cat_rect_info$y[i]+cat_rect_info$height[i],
+        x <= cat_rect_info$x[i]+cat_rect_info$width[i],
+        height <= cat_rect_info$height[i],
         index != cat_rect_info$index[i],
         !is.na(style)
       )
@@ -299,8 +306,8 @@ add_popovers <- function(svg, popover_data) {
   ## Track rectangles
   all_track_rects <- as.list(track_rects)
   # Add hic_rect as the first element only if Hi-C data are present
-  if ("hic" %in% names(popover_data$track.names)) {
-    all_track_rects <- c(list(hic_rect), all_track_rects)
+  if (hic.there) {
+    all_track_rects <- c(hic_rect, all_track_rects)
   }
   tooltip_function(pop.element = all_track_rects,
                    pop.data = popover_data,
@@ -316,12 +323,34 @@ add_popovers <- function(svg, popover_data) {
   }
   ## Cat Bed peaks
   for (i in seq_along(cat_peaks_rect_list)) {
+    cat_tooltip_YN <- check_track_tooltips(
+      data = popover_data$cat.tabs[[i]],
+      chromstart = Start,
+      chromend = End
+    )
+  
+  if (cat_tooltip_YN == TRUE | cat.collapse[1] == TRUE) {
+    # Add CAT tooltips
     tooltip_function(
       pop.element = cat_peaks_rect_list[[i]],
-      pop.data = popover_data$cat.tabs[[i]],#bed_peaks_info_list[[i]],
+      pop.data = popover_data$cat.tabs[[i]],
       track.type = "cat"
     )
+  } else {
+    xml2::xml_add_child(
+      cat_peaks_rect_list[[i]],
+      "title",
+      "Too many elements.\nSee Data tab for details"
+    )
+    }
   }
+  # for (i in seq_along(cat_peaks_rect_list)) {
+  #   tooltip_function(
+  #     pop.element = cat_peaks_rect_list[[i]],
+  #     pop.data = popover_data$cat.tabs[[i]],#bed_peaks_info_list[[i]],
+  #     track.type = "cat"
+  #   )
+  # }
   
   ## Bedpe loops 
   for (i in seq_along(bedpe_peaks_polygon_list)) {
@@ -473,4 +502,39 @@ tooltip_function <- function(pop.element, pop.data, track.type){
     
     xml2::xml_text(tooltip) <- pop.text
   }
+}
+
+
+##### Helper function for expanded CAT files
+
+# This function is used to prevent tooltip display when more that 6 rows are required to see all data.
+check_track_tooltips <- function(data, chromstart, chromend) {
+  
+  # Same ordering as plotRanges
+  data <- data[order(data$end - data$start, decreasing = TRUE), ]
+  # Define wiggle
+  wiggle <- abs(abs(chromend - chromstart) * 0.005)
+  # transform into a matrix
+  data_matrix <- as.matrix(
+    data[, c("start", "end")]
+  )
+  # Add row colum as expected by plotgardener checkRows
+  data_matrix <- cbind(
+    data_matrix,
+    row = 0
+  )
+  
+  # Assign rows without restriction
+  row_data <- plotgardener:::checkRow(
+    data_matrix,
+    maxRows = nrow(data),
+    rowCol = 2,
+    wig = wiggle
+  )
+  
+  # Number of required rows
+  n_rows <- max(row_data[, "row"], na.rm = TRUE)
+  
+  tooltip_YN <- n_rows <= 5
+  return(tooltip_YN)
 }

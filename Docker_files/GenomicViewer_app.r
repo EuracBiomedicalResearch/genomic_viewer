@@ -834,7 +834,7 @@ server <- function(input, output, session){
     result
   })
   
-  ### TEST
+  ### ADD INTERACTIVITY START
   popover.metadata <- reactive({
     req(plot.ready(), reactiveChr())
     ### Read tracks data with function defined for the Data tab
@@ -850,15 +850,19 @@ server <- function(input, output, session){
     )
     # Extract track-specific information
     ### Extract data for track names
-    track.names <- c("bw" = config$bw.names,
+    # bw files have special handling due to alternative plotting modes
+    bw.track.names <- if (input$bw.mode == "Profile and Heatmap") {
+      rep(config$bw.names, 2)} else {config$bw.names}
+    
+    track.names <- c("hic" = config$hic.names,
+                     "bw" = bw.track.names,
                      "bed" = config$bed.names,
                      "cat" = config$cat.names,
                      "bedpe" = config$bedpe.names,
                      "gwas" = config$gwas.names)
     # Exclude empty or NA names
     track.names <- track.names[!is.na(track.names) & 
-                                 !track.names == "" & 
-                                 !track.names == " "]
+                                 !track.names == ""]
     ### Extract data for BED files
     bed.tabs <- result[[1]]
     bed.tabs <- lapply(bed.tabs, function(x) {
@@ -902,7 +906,10 @@ server <- function(input, output, session){
     svg <- svglite:::inlineSVG(tracks())
     svg <- add_popovers(
       svg = svg,
-      popover_data = popover.metadata()
+      popover_data = popover.metadata(),
+      Start = reactiveChrstart(),
+      End = reactiveChrend(),
+      cat.collapse = reactiveCat()
     )
     
     QUIET(
@@ -917,7 +924,7 @@ server <- function(input, output, session){
     )
     
   })
-  ### END OF TEST
+  ### END OF ADD INTERACTIVITY
   
   # output$res <- renderSvgPanZoom({
   #   QUIET(
