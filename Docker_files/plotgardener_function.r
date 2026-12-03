@@ -332,13 +332,16 @@ plotgardener.shiny.function <- function(bw.file,
   if(length(bed.file) > 0){
     # plot as ranges or as density based on the width of the genomic region
      for (i in 1:length(bed.file)){
-       if(end - start <= 10e+6){
+       ## BED files
+       if(endsWith(bed.file[i], ".bed") == TRUE){
+         bed.track.h = 0.75
+          if(end - start <= 10e+6){
          # bed signal
         QUIET(
         plotRanges(data = bed.file[i],
                       collapse = endsWith(bed.file[i], ".bed"),
                       fill = as.character(rep(paletteer_d("ggthemes::excel_Ion_Boardroom"), 5)[i]),
-                      y = paste(0.75*conv, "b", sep=""), height = 0.75*conv,
+                      y = paste(bed.track.h*conv, "b", sep=""), height = bed.track.h*conv,
                       params = params) )
        } else {
          bed.den <- read.csv.sql(bed.file[i],
@@ -349,11 +352,65 @@ plotgardener.shiny.function <- function(bw.file,
            geom_density(fill = as.character(rep(paletteer_d("ggthemes::excel_Ion_Boardroom"), 5)[i]), alpha = 0.7, bw = 50000, color = as.character(rep(paletteer_d("ggthemes::excel_Ion_Boardroom"), 5)[i])) +
            xlim(start, end) +
            theme_void() +
-           theme(plot.margin = grid::unit(c(0,0,0,0), "mm"))
+           theme(
+             plot.margin = grid::unit(c(0,-7.4,0,-7.4), "mm"),
+             axis.text = element_blank(),
+             axis.title = element_blank(),
+             axis.ticks = element_blank(),
+             axis.line = element_blank(),
+             legend.position = "none",
+             panel.spacing = unit(0, "mm")
+           )
+           #theme(plot.margin = grid::unit(c(0,0,0,0), "mm"))
          bed.den <- NULL
          QUIET(
-           plotGG(bed.density.plot, x = -0.7, paste(0.75*conv, "b", sep=""),
-                  height = 0.75*conv, width = 17.4, params = params) )
+           plotGG(bed.density.plot, x = 0, paste(bed.track.h*conv, "b", sep=""),
+                  height = bed.track.h*conv, width = 16, params = params) )
+         
+         ## DEBUG
+         gt <- ggplotGrob(bed.density.plot)
+
+         ## END DEBUG
+          } 
+       }
+         # BAM files
+         else {
+           if(end - start <= 10e+6){
+             bed.track.h = 6
+             # bam signal
+             QUIET(
+               plotRanges(data = bed.file[i],
+                          collapse = endsWith(bed.file[i], ".bed"),
+                          fill = as.character(rep(paletteer_d("ggthemes::excel_Ion_Boardroom"), 5)[i]),
+                          y = paste(bed.track.h*conv, "b", sep=""), height = bed.track.h*conv,
+                          params = params) )
+            } else {
+              bed.track.h = 0.75
+           bam.den <- plotgardener:::read_rangeData(
+             data = bed.file[i],
+             assembly = plotgardener:::parseAssembly(genome),
+             chrom = paste0("chr", chr),
+             start = start,
+             end = end
+           )
+           bam.density.plot <- ggplot(bam.den, aes(x = start)) +
+             geom_density(fill = as.character(rep(paletteer_d("ggthemes::excel_Ion_Boardroom"), 5)[i]), alpha = 0.7, bw = 50000, color = as.character(rep(paletteer_d("ggthemes::excel_Ion_Boardroom"), 5)[i])) +
+             xlim(start, end) +
+             theme_void() +
+             theme(
+               plot.margin = grid::unit(c(0,-7.4,0,-7.4), "mm"),
+               axis.text = element_blank(),
+               axis.title = element_blank(),
+               axis.ticks = element_blank(),
+               axis.line = element_blank(),
+               legend.position = "none",
+               panel.spacing = unit(0, "mm")
+             )
+           bam.den <- NULL
+           QUIET(
+             plotGG(bam.density.plot, x = 0, paste(bed.track.h*conv, "b", sep=""),
+                    height = bed.track.h*conv, width = 16, params = params) )
+         }
        }
        ## Add text labels
        QUIET(
@@ -361,7 +418,7 @@ plotgardener.shiny.function <- function(bw.file,
                   fontcolor = rep(paletteer_d("ggthemes::excel_Ion_Boardroom"), 5)[i],
                   x = -0.5, y = "0b", just = c("right", "bottom"),params = params) )
        ## Increment y coord
-       y.coord <- y.coord+(0.75*conv)
+       y.coord <- y.coord+(bed.track.h*conv)
      }
   }
 
@@ -491,11 +548,19 @@ plotgardener.shiny.function <- function(bw.file,
       geom_density(fill = "skyblue", alpha = 0.7, bw = 100000, color = "skyblue") +
       xlim(start, end) +
       theme_void() +
-      theme(plot.margin = grid::unit(c(0,0,0,0), "mm"))
+      theme(
+        plot.margin = grid::unit(c(0,-7.4,0,-7.4), "mm"),
+        axis.text = element_blank(),
+        axis.title = element_blank(),
+        axis.ticks = element_blank(),
+        axis.line = element_blank(),
+        legend.position = "none",
+        panel.spacing = unit(0, "mm")
+      )
 
     QUIET(
-      plotGG(gene.density.plot, x = -0.7, y = "1.5b", height = 1.5,
-             width = 17.4, params = params) )
+      plotGG(gene.density.plot, x = 0, y = "1.5b", height = 1.5,
+             width = 16, params = params) )
     QUIET(
       plotText(
         label = "Gene density", fontsize = 10*(conv+0.2), fontcolor = "black",

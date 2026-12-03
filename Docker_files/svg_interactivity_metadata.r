@@ -27,7 +27,6 @@ add_popovers <- function(svg, popover_data, Start, End, cat.collapse) {
     "//*[local-name()='rect']"
   )
   
-  
   ###--- Find TRACKS rectangles
   # Extract rectangle information
   rect_info <- data.frame(
@@ -88,11 +87,11 @@ add_popovers <- function(svg, popover_data, Start, End, cat.collapse) {
        width = as.character(hic.area$width),
        height = as.character(hic.area$height/len.hic)
        ## Add color for DEBUG
-       ,fill = "lightblue",
-       `fill-opacity` = "0.2",
-       stroke = "red",
-       `stroke-width` = "2",
-       `pointer-events` = "all"
+       # ,fill = "lightblue",
+       # `fill-opacity` = "0.2",
+       # stroke = "red",
+       # `stroke-width` = "2",
+       # `pointer-events` = "all"
      )
      # 
      # # Add native SVG tooltip
@@ -114,15 +113,15 @@ add_popovers <- function(svg, popover_data, Start, End, cat.collapse) {
   track_rects <- rects[track_rect_indices]
   track_rect_info <- rect_info[track_rect_indices, ]
   
-  ##### To be commented after DEBUG HAS ended
-  # Debugging output
+  # ##### To be commented after DEBUG HAS ended
+  # #Debugging output
   # cat(
   #   "Number of selected track rectangles:",
   #   length(track_rects), "\n"
   # )
   # print(track_rect_info)
   # print(rect_info[track_rect_indices,])
-  ##### END To be commented after DEBUG HAS ended
+  # ##### END To be commented after DEBUG HAS ended
   
   ### Exclude hic from names temporarily
   track.names.tmp <- names(popover_data$track.names)[which(!gsub("[0-9]", "", names(popover_data$track.names)) == "hic")] 
@@ -442,26 +441,27 @@ tooltip_function <- function(pop.element, pop.data, track.type){
       "all"
     )
     
-    # Apply red outline without changing other style properties !JUST FOR DEBUG!
-    style <- xml2::xml_attr(
-      pop.element[[i]],
-      "style"
-    )
-
-    style <- paste(
-      style,
-      "stroke: red !important;",
-      "stroke-width: 3px !important;",
-      "pointer-events: all;"
-    )
-
-    xml2::xml_set_attr(
-      pop.element[[i]],
-      "style",
-      style
-    )
-    
-    ## STOP DEBUG SECTION
+    # ## START DEBUG
+    # # Apply red outline without changing other style properties !JUST FOR DEBUG!
+    # style <- xml2::xml_attr(
+    #   pop.element[[i]],
+    #   "style"
+    # )
+    # 
+    # style <- paste(
+    #   style,
+    #   "stroke: red !important;",
+    #   "stroke-width: 3px !important;",
+    #   "pointer-events: all;"
+    # )
+    # 
+    # xml2::xml_set_attr(
+    #   pop.element[[i]],
+    #   "style",
+    #   style
+    # )
+    # 
+    # ## STOP DEBUG SECTION
     
     # Add tooltip
     tooltip <- xml2::xml_add_child(
@@ -475,6 +475,9 @@ tooltip_function <- function(pop.element, pop.data, track.type){
         "TRACK #", i,
         "\nTrack: ", pop.data$track.names[i])
     } else if (track.type == "bed"){
+      if (pop.data$start[i] == "" | pop.data$end[i] == "") {
+        next
+      }
       pop.text <- paste0(
         "BED PEAK #", i,
         "\nPosition: ", pop.data$chr[i], ":", pop.data$start[i], "-", pop.data$end[i],
@@ -493,9 +496,9 @@ tooltip_function <- function(pop.element, pop.data, track.type){
         "\nLoop length: ", pop.data$endB[i]-pop.data$startA[i], "bp")
     } else if (track.type == "gwas"){
       pop.text <- paste0(
-        "GWAS TRACK #", i,
+        "GWAS variant #", i,
         "\nPosition: ", pop.data$chrom[i], ":", pop.data$pos[i],
-        "\nSNP ID: ", pop.data$snp[i],
+        "\nID: ", pop.data$snp[i],
         "\np-value: ", pop.data$p[i])
     } 
     
