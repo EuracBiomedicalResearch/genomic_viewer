@@ -15,6 +15,7 @@ shiny_read_table_function <- function(bed.file,
   bed.tab.list <- list()
   if(length(bed.file) > 0){
     for (i in 1:length(bed.file)){
+      if(endsWith(bed.file[i], ".bed") == TRUE){
       bed.tab <- read_delim(
         bed.file[i], "\t", col_names = FALSE,
         col_types = list(X2 = col_integer(), X3 = col_integer()) )
@@ -22,6 +23,9 @@ shiny_read_table_function <- function(bed.file,
      bed.tab <- dplyr::filter(bed.tab,
                               chr == chrom & start >= Start & end <= End)
      bed.tab.list[[i]] <- bed.tab
+      } else {
+        bed.tab.list[[1]] <- data.frame(chr = "", start = "", end ="")
+        }
     }
   } else {
     bed.tab.list[[1]] <- data.frame(chr = "", start = "", end ="")

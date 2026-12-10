@@ -121,10 +121,14 @@ add_popovers <- function(svg, popover_data, Start, End, cat.collapse) {
   # )
   # print(track_rect_info)
   # print(rect_info[track_rect_indices,])
+  # cat("Tutti:")
+  # print(rect_info)
   # ##### END To be commented after DEBUG HAS ended
   
   ### Exclude hic from names temporarily
+  
   track.names.tmp <- names(popover_data$track.names)[which(!gsub("[0-9]", "", names(popover_data$track.names)) == "hic")] 
+  track.names.tmp <- gsub("[0-9]", "", track.names.tmp)
 
   ###--- Find BED peaks rectangles
   # Find track rectangles indices of BED tracks
@@ -156,7 +160,7 @@ add_popovers <- function(svg, popover_data, Start, End, cat.collapse) {
   }
   
   ###--- Find CAT BED peaks rectangles
-  # Find track rectangles indices of BED tracks
+  # Find track rectangles indices of CAT tracks
   cat_indices <- which(track.names.tmp == "cat")
   cat_rect_indices <- track_rect_info$index[cat_indices]
   cat_rect_info <- rect_info[cat_rect_indices, ]
@@ -168,21 +172,22 @@ add_popovers <- function(svg, popover_data, Start, End, cat.collapse) {
   for (i in seq_along(cat_indices)) {
     cat_peaks_info <- rect_info %>%
       dplyr::filter(
-        #y == cat_rect_info$y[i],
-        y >= cat_rect_info$y[i],
-        y <= cat_rect_info$y[i]+cat_rect_info$height[i],
-        x <= cat_rect_info$x[i]+cat_rect_info$width[i],
-        height <= cat_rect_info$height[i],
-        index != cat_rect_info$index[i],
-        !is.na(style)
+      # Entire peak rectangle must be inside the CAT track
+      y >= cat_rect_info$y[i],
+      y + height <= cat_rect_info$y[i] + cat_rect_info$height[i],
+      x >= cat_rect_info$x[i],
+      x + width <= cat_rect_info$x[i] + cat_rect_info$width[i],
+      index != cat_rect_info$index[i],
+      !is.na(style),
+      grepl("fill\\s*:", style)
       )
-    
+
     # Sort CAT peaks by x
     sorted_cat <- sort_elements_by_x(
       element.info = cat_peaks_info,
       element = rects
     )
-    
+
     cat_peaks_rect_list[[i]] <- sorted_cat$elements
     cat_peaks_info_list[[i]] <- sorted_cat$info
   }
@@ -328,7 +333,7 @@ add_popovers <- function(svg, popover_data, Start, End, cat.collapse) {
       chromend = End
     )
   
-  if (cat_tooltip_YN == TRUE | cat.collapse[1] == TRUE) {
+  if (cat_tooltip_YN == TRUE | cat.collapse[i] == TRUE) {
     # Add CAT tooltips
     tooltip_function(
       pop.element = cat_peaks_rect_list[[i]],
@@ -381,13 +386,13 @@ add_popovers <- function(svg, popover_data, Start, End, cat.collapse) {
 sort_elements_by_x <- function(element.info, element) {
   # Determine sorting order
   ord <- order(element.info$x)
-  # Sort rectangle information
-  element.info <- element.info[ord, , drop = FALSE]
+  # Reorder rectangle information
+  sorted_info <- element.info[ord, , drop = FALSE]
   # Reorder corresponding SVG elements
-  sorted_element <- element[element.info$index]
+  sorted_element <- element[sorted_info$index]
   
-  list(info = element.info,
-      elements = sorted_element)
+  list(info = sorted_info,
+    elements = sorted_element)
 }
 
 
@@ -441,27 +446,29 @@ tooltip_function <- function(pop.element, pop.data, track.type){
       "all"
     )
     
-    # ## START DEBUG
-    # # Apply red outline without changing other style properties !JUST FOR DEBUG!
-    # style <- xml2::xml_attr(
-    #   pop.element[[i]],
-    #   "style"
-    # )
-    # 
-    # style <- paste(
-    #   style,
-    #   "stroke: red !important;",
-    #   "stroke-width: 3px !important;",
-    #   "pointer-events: all;"
-    # )
-    # 
-    # xml2::xml_set_attr(
-    #   pop.element[[i]],
-    #   "style",
-    #   style
-    # )
-    # 
-    # ## STOP DEBUG SECTION
+    ## START DEBUG
+    ### Change to TRUE for displaying elements outline
+    if (FALSE){
+      # Apply red outline without changing other style properties !JUST FOR DEBUG!
+      style <- xml2::xml_attr(
+        pop.element[[i]],
+        "style"
+      )
+  
+      style <- paste(
+        style,
+        "stroke: red !important;",
+        "stroke-width: 3px !important;",
+        "pointer-events: all;"
+      )
+  
+      xml2::xml_set_attr(
+        pop.element[[i]],
+        "style",
+        style
+      )
+    }
+    ## STOP DEBUG SECTION
     
     # Add tooltip
     tooltip <- xml2::xml_add_child(
@@ -475,7 +482,8 @@ tooltip_function <- function(pop.element, pop.data, track.type){
         "TRACK #", i,
         "\nTrack: ", pop.data$track.names[i])
     } else if (track.type == "bed"){
-      if (pop.data$start[i] == "" | pop.data$end[i] == "") {
+      if (is.na(pop.data$start[i]) | is.na(pop.data$end[i]) |
+          pop.data$start[i] == "" | pop.data$end[i] == "") {
         next
       }
       pop.text <- paste0(

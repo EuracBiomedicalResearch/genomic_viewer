@@ -17,7 +17,7 @@ basic_statistics_genome_tracks <- function(bed.file, bed.names, chr, Start, End,
                           show_col_types = FALSE))
     peaks.nr <- c(peaks.nr, nrow(bed.tab))
     # For bed files or bedpe files
-    if(filetype == "bed"){
+    if(filetype == "bed" & endsWith(bed.file[i], ".bed") == TRUE){
     colnames(bed.tab)[1:3] <- c("chr", "start", "end")
     bed.tab.s <- dplyr::filter(bed.tab, chr == chrom & start >= Start & end <= End)
     label <- "Peaks nr"
@@ -617,7 +617,9 @@ categorical.pie.function <- function(cat.file, cat.names, chr, Start, End){
             axis.text.x = element_text(size = 12),
             strip.text.x = element_text(size = 12),
             plot.title = element_text(face = "bold.italic", size = 12)) +
-       geom_label(aes(label=paste0(Percentage, "%\n", Size)), position = position_stack(vjust = 0.5), color=rep(c(rep("white", nlevels(gg.vertices.df$Categories)-1), "black"),2), size=4, show.legend = F, lineheight = 0.8) +
+        geom_label(aes(label=paste0(Percentage, "%\n", Size), color = Categories), position = position_stack(vjust = 0.5), size=4, show.legend = F, lineheight = 0.8) +
+        scale_color_manual(values = setNames(c(rep("white", nlevels(gg.vertices.df$Categories) - 1), "black"), levels(gg.vertices.df$Categories)),
+        guide = "none") +
         geom_text(data = totals, aes(x = Group, y = 95, label = paste0("100%\n", total)), inherit.aes = FALSE, vjust = -1, size = 3.5, fontface = "bold", angle = -90, lineheight = 0.8) +
         xlab("") +
         scale_y_continuous(limits = c(-5, 112), breaks = seq(0, 100, by = 25)) +
