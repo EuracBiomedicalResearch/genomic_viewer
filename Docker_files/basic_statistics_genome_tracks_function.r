@@ -304,17 +304,17 @@ connector_data <- data.frame(
                                                                  promoterLevel = "Promoter Level", 
                                                                  Exons = "Exon level", 
                                                                  ExonIntron = "Genic/Intergenic")),
-                                         labelColors = c(promoter = "darkred", 
-                                                         geneDownstream = "red", 
-                                                         geneBody = "#D55E00", 
-                                                         distalIntergenic = "#E69F00", 
-                                                         exon = "#311B92", 
-                                                         intron = "#01579B",
-                                                         intergenic = "#748AA6", 
-                                                         utr5 = "#004D40", 
-                                                         utr3 = "#00897B", 
-                                                         CDS = "#43A047",
-                                                         otherExon = "#AED581")
+                                         labelColors = c(promoter = "#A5170E", 
+                                                         geneDownstream = "#DC050C", 
+                                                         geneBody = "#EE8026", 
+                                                         distalIntergenic = "#F7CB45", 
+                                                         exon = "#364B9A", 
+                                                         intron = "#4E79C5",
+                                                         intergenic = "#7BAFDE", 
+                                                         utr5 = "#00441B", 
+                                                         utr3 = "#60AB9E", 
+                                                         CDS = "#8CBC68",
+                                                         otherExon = "#CAE0AB")
     )
     anno.p <- p$plot
     # Remove original label layer

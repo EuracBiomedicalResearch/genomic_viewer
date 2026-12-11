@@ -1,3 +1,4 @@
+Sys.setenv(GV_DEVELOPMENT = "C:/Users/sarlago/Documents/R scripts/Shiny/GenomicViewer/Docker_files_revision_2/files for installer/GenomicViewer_config_DEV.yml")
 # -----------------------------------------------------------------------------
 # ----------------------------------- Main ------------------------------------
 # -----------------------------------------------------------------------------
@@ -657,7 +658,7 @@ ui <- suppressWarnings(page_sidebar(
                 # GO button circos
                 actionButton("run.stat6", "Run", width = "25%"),
                 # print circular hierarchy plot for categories
-                fluidRow(h6(tags$b("Categorical classification")),tags$hr(), card(full_screen = T, class = "border-0 shadow-none plot-card  .yscrolling-card", plotOutput("categories.pie", height = "auto", width = 550*ceiling(length(config$cat.file)/2)) %>% withSpinner()), verbatimTextOutput('warn.message4')),
+                fluidRow(h6(tags$b("Categorical classification")),tags$hr(), card(full_screen = T, class = "border-0 shadow-none plot-card  .yscrolling-card", uiOutput("categories.plot.ui")), verbatimTextOutput('warn.message4')), #plotOutput("categories.pie", height = "auto", width = 550*ceiling(length(config$cat.file)/2)) %>% withSpinner()
                 # GO button circular hierarchy
                 actionButton("run.stat4", "Run", width = "25%"),
                 # print manhattan plot with whole chr and zoom-in
@@ -1858,6 +1859,15 @@ server <- function(input, output, session){
         output$warn.message4 <- renderText({paste(large.data,"data larger than", ceiling(400e+06/2^20), "Mb not plotted",  collapse = " ")})
       }
 
+    })
+    output$categories.plot.ui <- renderUI({
+      n <- max(1, length(cat.file())) 
+      plotOutput(
+        "categories.pie",
+        height = "auto",
+        width = 550 * ceiling(n / 2)
+      ) %>% withSpinner()
+      
     })
     output$categories.pie <- renderPlot({
       if(!is.null(vals4$cat.file) & length(vals4$cat.file) > 0){
