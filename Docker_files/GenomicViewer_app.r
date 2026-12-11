@@ -1,4 +1,3 @@
-Sys.setenv(GV_DEVELOPMENT = "C:/Users/sarlago/Documents/R scripts/Shiny/GenomicViewer/Docker_files_revision_2/files for installer/GenomicViewer_config_DEV.yml")
 # -----------------------------------------------------------------------------
 # ----------------------------------- Main ------------------------------------
 # -----------------------------------------------------------------------------
