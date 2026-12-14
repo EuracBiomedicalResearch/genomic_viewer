@@ -65,7 +65,7 @@ loadConfig <- function(usr.path)
       usrConfPath <- if (file.exists(default.path)) {
           default.path
         } else {
-          empty.config
+          usrConfPath <- NULL
         }
       } else {
         usrConfPath <- usr.path
@@ -85,7 +85,7 @@ loadConfig <- function(usr.path)
   
   # Load <- file and handle parsing errors like invalid YAML, bad
   # indentation, missing ":".
-  if (is.list(usrConfPath)){
+  if (is.null(usrConfPath)) {
     config <- empty.config
   } else {
     config <- tryCatch(
@@ -140,7 +140,7 @@ configComplete <- function(config)
   missing.keys <- setdiff(required.keys, names(config))
 
   if (length(missing.keys) > 0) {
-    cat(file = stderr(), "File `GenomicViewer_config.yml`: Missing key(s): ",
+    cat(file = stderr(), "Missing configuration keys: ",
         paste(missing.keys, collapse = ", "), "\n")
   }
 
@@ -1156,19 +1156,16 @@ server <- function(input, output, session){
   })
   
   ### ADD INTERACTIVITY START
+  ###TEST
+  popover.full.threshold <- 5e6
+  full.popovers <- reactive({
+    (reactiveChrend() - reactiveChrstart()) <= popover.full.threshold
+  })
+  ###END TEST
+  
   popover.metadata <- reactive({
     req(plot.ready(), reactiveChr())
-    ### Read tracks data with function defined for the Data tab
-    result <- shiny_read_table_function(
-      bed.file = bed.file(),
-      bedpe.file = bedpe.file(),
-      cat.file = cat.file(),
-      gwas.file = gwas.file(),
-      
-      chr = reactiveChr(),
-      Start = reactiveChrstart(),
-      End = reactiveChrend()
-    )
+    
     # Extract track-specific information
     ### Extract data for track names
     # bw files have special handling due to alternative plotting modes
@@ -1184,6 +1181,25 @@ server <- function(input, output, session){
     # Exclude empty or NA names
     track.names <- track.names[!is.na(track.names) & 
                                  !track.names == ""]
+    # Large genomic region: return names only
+    if (!full.popovers()) {
+      return(list(
+        track.names = track.names
+      ))}
+    
+    # Small genomic region: calculate full metadata
+    ### Read tracks data with function defined for the Data tab
+    result <- shiny_read_table_function(
+      bed.file = bed.file(),
+      bedpe.file = bedpe.file(),
+      cat.file = cat.file(),
+      gwas.file = gwas.file(),
+      
+      chr = reactiveChr(),
+      Start = reactiveChrstart(),
+      End = reactiveChrend()
+    )
+
     ### Extract data for BED files
     bed.tabs <- result[[1]]
     bed.tabs <- lapply(bed.tabs, function(x) {
@@ -1224,14 +1240,15 @@ server <- function(input, output, session){
   
  # Print main plot SVG with popovers 
   output$res <- renderSvgPanZoom({
-    svg <- svglite:::inlineSVG(tracks())
-    svg <- add_popovers(
+    svg <- QUIET(svglite:::inlineSVG(tracks()))
+    svg <- QUIET(add_popovers(
       svg = svg,
       popover_data = popover.metadata(),
       Start = reactiveChrstart(),
       End = reactiveChrend(),
-      cat.collapse = reactiveCat()
-    )
+      cat.collapse = reactiveCat(),
+      full = full.popovers()
+    ))
     
     QUIET(
       svgPanZoom(
@@ -1281,6 +1298,7 @@ server <- function(input, output, session){
                                 genome = gsub( " .*", "", input$ref.genome),
                                 cytoband = Cytoband(),
                                 ideogram = reactiveIdeogram())
+
     dev.off()
     list(src = outfile,
          alt = "genomic viewer image")

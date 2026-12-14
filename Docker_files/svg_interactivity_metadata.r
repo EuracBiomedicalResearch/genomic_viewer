@@ -4,7 +4,7 @@
 # 1) In the popover_data$track.names variable the order of names reflects the order
 #    of the tracks in the plot: BW, BED, CAT, BEDPE, GWAS.
 
-add_popovers <- function(svg, popover_data, Start, End, cat.collapse) {
+add_popovers <- function(svg, popover_data, Start, End, cat.collapse, full = TRUE) {
   
   ###--- Initial controls
   # Ensure SVG is a character string
@@ -67,14 +67,6 @@ add_popovers <- function(svg, popover_data, Start, End, cat.collapse) {
    # Check boundaries
     #print(hic.area)
   
-    # Validate coordinates
-   stopifnot(
-    all(is.finite(unlist(hic.area))),
-    hic.area$width > 0,
-    hic.area$height > 0
-  )
-
-
   #Add independent interactive rectangle
    len.hic <- length(which(gsub("[0-9]", "", names(popover_data$track.names)) == "hic"))
    hic_rect <- list()
@@ -124,6 +116,23 @@ add_popovers <- function(svg, popover_data, Start, End, cat.collapse) {
   # cat("Tutti:")
   # print(rect_info)
   # ##### END To be commented after DEBUG HAS ended
+  
+  ###--- LARGE REGION MODE: TRACK NAMES ONLY
+  
+  if (!full) {
+    all_track_rects <- as.list(track_rects)
+    if (hic.there) {
+      all_track_rects <- c(hic_rect, all_track_rects)
+    }
+    tooltip_function(
+      pop.element = all_track_rects,
+      pop.data = popover_data,
+      track.type = "names"
+    )
+    return(as.character(doc))
+  }
+  
+  ###--- END LARGE REGION MODE
   
   ### Exclude hic from names temporarily
   

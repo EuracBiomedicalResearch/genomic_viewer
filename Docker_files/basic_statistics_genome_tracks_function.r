@@ -585,8 +585,7 @@ categorical.pie.function <- function(cat.file, cat.names, chr, Start, End){
     # filter the input table based on the selected region
     cat.file.sel <- dplyr::filter(cat.file.r, chr == chrom & start >= Start & end <= End)
     # crate dataframe with hierarchy: cat.name, categories
-    subgroup.sel <- unique(cat.file.sel$category)
-    group.sel <- rep(cat.names[i], length(unique(cat.file.sel$category)))
+    if (nrow(cat.file.sel) > 0) {
     # create datafrane with vertices names and size
     vertices.sel.df <- as.data.frame(table(cat.file.sel$category))
     # add the leaf vertex with tot size of the group
@@ -595,11 +594,22 @@ categorical.pie.function <- function(cat.file, cat.names, chr, Start, End){
     vertices.sel.df$perc <- as.data.frame(round(prop.table(table(cat.file.sel$category))*100, 0))$Freq
     # Add group to be displayed as bars name
     vertices.sel.df$group <- c("selected")
+    # change colnames
+    colnames(vertices.sel.df) <- c("Categories", "Size", "Percentage", "Group")
+    } else {
+      # Create an empty dataframe with the expected structure
+      vertices.sel.df <- data.frame(
+        Categories = factor(levels = levels(factor(cat.file.r$category))),
+        Size = numeric(),
+        Percentage = numeric(),
+        Group = character()
+      )
+    }
     
     
     # change colnames vertices
     colnames(vertices.df) <- c("Categories", "Size", "Percentage", "Group")
-    colnames(vertices.sel.df) <- c("Categories", "Size", "Percentage", "Group")
+
     
     # Merge in a single df
     gg.vertices.df <- rbind(vertices.df, vertices.sel.df)
@@ -635,96 +645,6 @@ categorical.pie.function <- function(cat.file, cat.names, chr, Start, End){
    p.final <- ggpubr::ggarrange(plotlist=plots, nrow = n.row, ncol = n.col)
    p.final
 }
-
-
-# This function generates a circular packing plot with the categories reported in the categorical bed file and their percentage in the whole genome and in the selected range
-
-
-#library(ggraph)
-#library(igraph)
-#library(dplyr)
-#library(ggplot2)
-#library(ggpubr)
-# categorical.pie.function <- function(cat.file, cat.names, chr, Start, End){
-#   ## Specifiy complete chromosome name
-#   chrom = paste("chr", chr, sep = "")
-#   plots <- list()
-#   for (i in 1:length(cat.file)){
-#     ## Prepara data for whole genome plotting
-#     # Read cat file
-#     cat.file.r <- read_delim(cat.file[i], "\t", col_names = TRUE,
-#                              show_col_types = FALSE)
-#     ##### For total genome
-#     # crate dataframe with hierarchy: cat.name, categories
-#     subgroup <- unique(cat.file.r$category)
-#     group <- rep(cat.names[i], length(unique(cat.file.r$category)))
-#     # create dataframe with vertices names and size
-#     vertices.df <- as.data.frame(table(cat.file.r$category))
-#     # add the leaf vertex with tot size of the group
-#     vertices.df <- rbind(vertices.df, data.frame(Var1 = cat.names[i], Freq = nrow(cat.file.r)))
-#     # generate column with percentages
-#     vertices.df$perc <- c(as.data.frame(round(prop.table(table(cat.file.r$category))*100, 0))$Freq, 100)
-# 
-#     #### For selected region
-#     # filter the input table based on the selected region
-#     cat.file.sel <- dplyr::filter(cat.file.r, chr == chrom & start >= Start & end <= End)
-#     # crate dataframe with hierarchy: cat.name, categories
-#     subgroup.sel <- unique(cat.file.sel$category)
-#     group.sel <- rep(cat.names[i], length(unique(cat.file.sel$category)))
-#     # create datafrane with vertices names and size
-#     vertices.sel.df <- as.data.frame(table(cat.file.sel$category))
-#     # add the leaf vertex with tot size of the group
-#     vertices.sel.df <- rbind(vertices.sel.df, data.frame(Var1 = cat.names[i], Freq = nrow(cat.file.sel)))
-#     # generate column with percentages
-#     vertices.sel.df$perc <- c(as.data.frame(round(prop.table(table(cat.file.sel$category))*100, 0))$Freq, 100)
-# 
-#     # change colnames vertices
-#     colnames(vertices.df) <- c("names", "size", "perc")
-#     colnames(vertices.sel.df) <- c("names", "size", "perc")
-#     # Merge groups and subgroups in a data frame
-#     groups.df <- data.frame(group = group,
-#                            subgroup = subgroup)
-#     groups.sel.df <- data.frame(group = group.sel,
-#                             subgroup = subgroup.sel)
-#     # Generate a 'graph' object with the igraph library
-#     mygraph <- graph_from_data_frame(groups.df, vertices=vertices.df)
-#     mygraph.sel <- graph_from_data_frame(groups.sel.df, vertices=vertices.sel.df)
-#     # Make the plot
-#     p1 <- ggraph(mygraph, layout = 'circlepack', weight=size) +
-#       geom_node_circle(aes(fill = size), color = "white") +
-#       geom_node_label(aes(label=paste(name, ": ", perc, "%", sep=""), filter = leaf), label.padding = unit(0.1, "lines"), size = 4, repel = TRUE, color = "grey21", fontface = "bold") +
-#       theme_void() +
-#       theme(legend.position = "none",
-#             plot.title = element_text(size = 16, face = "bold")) +
-#       scale_fill_distiller(palette =  "Blues", direction = 1) +
-#       ggtitle(label = "Total genome")
-#     if (nrow(groups.sel.df) > 0){
-#       p2 <- ggraph(mygraph.sel, layout = 'circlepack', weight=size) +
-#         geom_node_circle(aes(fill = size), color = "white") +
-#         geom_node_label(aes(label=paste(name, ": ", perc, "%", sep=""), filter = leaf), label.padding = unit(0.1, "lines"), size = 4, repel = TRUE, color = "grey21", fontface = "bold") +
-#         theme_void() +
-#         theme(legend.position = "none",
-#               plot.title = element_text(size = 16, face = "bold")) +
-#         scale_fill_distiller(palette =  "PuOr", direction = 1) +
-#         ggtitle(label = "Selected region")
-#       p <- ggpubr::ggarrange(p1, p2, nrow = 1, ncol = 2)
-#     } else {
-#       p <- ggpubr::ggarrange(p1, nrow = 1, ncol = 2)
-#     }
-#     plots[[i]] <- p
-#   }
-# 
-#   # define nr of columns for final plot
-#   if(length(cat.file) <= 9){
-#     n.col =  3
-#     n.row = 2
-#   } else {
-#     n.col  =  6
-#     n.row = 4
-#   }
-#   p.final <- ggpubr::ggarrange(plotlist=plots, nrow = n.row, ncol = n.col, labels = cat.names, label.y = 0.9, font.label = list(face = "italic", size = 12))
-#   print(p.final)			
-# }
 
 ################### CIRCOS PLOT FROM BEDPE FILE
 
@@ -849,10 +769,11 @@ circos.function <- function(bedpe.file, chromosome, genome, zoom_start, zoom_end
       },
       bg.border=F)
     ## Add gene label annotation
+    if (nrow(genes.ann) > 0) {
     circos.genomicLabels(genes.ann, labels.column=5,  cex=0.4, col=col_text,
                          line_lwd=0.5, line_col="grey80", side="outside",
                          connection_height=0.05, labels_height=0.01,
-                         niceFacing = T, track.margin = c(0,0.2))
+                         niceFacing = T, track.margin = c(0,0.2))}
     ## add contact arches of the zoom region
     circos.genomicLink(region1 = bedpe.zoom[, c(1,2,3)],
                        region2= bedpe.zoom[, c(4,5,6)], h = 0.2,
