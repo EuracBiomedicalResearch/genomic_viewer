@@ -50,7 +50,7 @@ loadConfig <- function(usr.path)
       ## By putting "" at the beginning of the path, we make it append "/" and
       ## obtain an absolute path.
       default.path <- file.path("", "data", "OmniumGV_tutorial_config.yml") # make this to be the tutorial
-      empty.config <- list(data.dir = NULL, ref.genome = NULL,
+      empty.config <- list(data.dir = NULL, ref.genome = "hg19",
                            bw.dir = NULL, bw.file = NULL, bw.names = NULL, 
                            bedpe.dir = NULL, bedpe.file = NULL, bedpe.names = NULL, 
                            bed.dir = NULL, bed.file = NULL, bed.names = NULL, 
@@ -58,7 +58,8 @@ loadConfig <- function(usr.path)
                            gwas.dir = NULL, gwas.file = NULL, gwas.names = NULL, 
                            cat.dir = NULL, cat.file = NULL, cat.names = NULL, 
                            reg.dir = NULL, reg.file = NULL, 
-                           notes = NULL
+                           notes = "Configuration file empty.\n 
+                           Please upload a valid configuration file."
                           )
   
       usrConfPath <- if (file.exists(default.path)) {
@@ -635,35 +636,59 @@ ui <- suppressWarnings(page_sidebar(
            }
         "))
                     ),
+          tags$style(HTML("
+      .run-button {
+        border: 1px solid lightgrey !important;
+        background-color: transparent !important;
+        font-size: 15px;
+        box-shadow: none !important;
+        padding: 2px 5px;
+      }
+      .run-button i {
+        font-size: 12px;
+      }
+    ")),
               nav_panel("Stats", class = "gap-2 p-3 border-0 align-items-top",
                 # print plots of peaks numbers
-                fluidRow(h6(tags$b("Peak counts")), tags$hr(), 
-                        card(full_screen = T, class = "border-0 shadow-none plot-card", layout_columns(col_widths = c(6, 6),
-                          plotOutput("peak.nr", height = "auto") %>% withSpinner(),
-                          plotOutput("arches.nr", height = "auto") %>% withSpinner()), verbatimTextOutput('warn.message1'))
-                        ),
-                # GO button peaks nr
-                actionButton("run.stat1", "Run", width = "25%"),
+                fluidRow(h6(tags$b("Peak counts")), tags$hr(),
+                  tags$small(tags$b("Barplot: "), tags$i("Peak number"), style = "padding-left: 0px; margin-left: 0px;"),
+                  # GO button peaks nr
+                  actionButton("run.stat1", label = tagList(icon("play"), " Run"), class = "run-button", width = "12%"),
+                  # plot peaks nr
+                  card(full_screen = T, class = "border-0 shadow-none plot-card", layout_columns(col_widths = c(6, 6),
+                      plotOutput("peak.nr", height = "auto") %>% withSpinner(),
+                      plotOutput("arches.nr", height = "auto") %>% withSpinner()), verbatimTextOutput('warn.message1'))),
                 # print upset plot for peaks intersections
-                fluidRow(card(full_screen = T, class = "border-0 shadow-none plot-card", plotOutput("upset", height = "auto") %>% withSpinner()), verbatimTextOutput('warn.message2')),
-                # GO button upset
-                actionButton("run.stat2", "Run", width = "25%"),
+                fluidRow(
+                  tags$small(tags$b("UpSet plot: "), tags$i("Peak overlaps"), style = "padding-left: 0px; margin-left: 0px;"),
+                  # GO button upset
+                  actionButton("run.stat2", label = tagList(icon("play"), " Run"), class = "run-button", width = "12%"),
+                  card(full_screen = T, class = "border-0 shadow-none plot-card", 
+                       plotOutput("upset", height = "auto") %>% withSpinner()), verbatimTextOutput('warn.message2')),
                 # print piechart with peaks annotation
-                fluidRow(h6(tags$b("Peaks Annotation")),tags$hr(), card(full_screen = T, class = "border-0 shadow-none plot-card", plotOutput("annotation", height = "auto")  %>% withSpinner()), verbatimTextOutput('warn.message3')),
-                # GO button annotation
-                actionButton("run.stat3", "Run", width = "25%"),
+                fluidRow(h6(tags$b("Peaks Annotation")),tags$hr(),
+                  # GO button annotation
+                  actionButton("run.stat3", label = tagList(icon("play"), " Run"), class = "run-button", width = "12%"),
+                  card(full_screen = T, class = "border-0 shadow-none plot-card", 
+                       plotOutput("annotation", height = "auto")  %>% withSpinner()), verbatimTextOutput('warn.message3')),
                 # print circos of 3D contacts
-                fluidRow(h6(tags$b("Circos Plot 3D contacts")),tags$hr(), card(full_screen = T, class = "border-0 shadow-none plot-card", imageOutput("circos", width = "auto", height = 600, inline = T) %>% withSpinner()), verbatimTextOutput('warn.message6')),
-                # GO button circos
-                actionButton("run.stat6", "Run", width = "25%"),
+                fluidRow(h6(tags$b("Circos Plot 3D contacts")),tags$hr(), 
+                  # GO button circos
+                  actionButton("run.stat6", label = tagList(icon("play"), " Run"), class = "run-button", width = "12%"),
+                  card(full_screen = T, class = "border-0 shadow-none plot-card", 
+                       imageOutput("circos", width = "auto", height = 600, inline = T) %>% withSpinner()), verbatimTextOutput('warn.message6')),
                 # print circular hierarchy plot for categories
-                fluidRow(h6(tags$b("Categorical classification")),tags$hr(), card(full_screen = T, class = "border-0 shadow-none plot-card  .yscrolling-card", uiOutput("categories.plot.ui")), verbatimTextOutput('warn.message4')), #plotOutput("categories.pie", height = "auto", width = 550*ceiling(length(config$cat.file)/2)) %>% withSpinner()
-                # GO button circular hierarchy
-                actionButton("run.stat4", "Run", width = "25%"),
+                fluidRow(h6(tags$b("Categorical classification")),tags$hr(), 
+                  # GO button circular hierarchy
+                  actionButton("run.stat4", label = tagList(icon("play"), " Run"), class = "run-button", width = "12%"),
+                  card(full_screen = T, class = "border-0 shadow-none plot-card  .yscrolling-card", 
+                       uiOutput("categories.plot.ui")), verbatimTextOutput('warn.message4')),
                 # print manhattan plot with whole chr and zoom-in
-                fluidRow(h6(tags$b("Manhattan plot")),tags$hr(), card(full_screen = T, class = "border-0 shadow-none plot-card", plotOutput("manhattan", height = "auto") %>% withSpinner()), verbatimTextOutput('warn.message5')),
-                # GO button manhattan
-                actionButton("run.stat5", "Run", width = "25%")
+                fluidRow(h6(tags$b("Manhattan plot")),tags$hr(), 
+                  # GO button manhattan
+                  actionButton("run.stat5", label = tagList(icon("play"), " Run"), class = "run-button", width = "12%"),
+                  card(full_screen = T, class = "border-0 shadow-none plot-card", 
+                       plotOutput("manhattan", height = "auto") %>% withSpinner()), verbatimTextOutput('warn.message5'))
                   )),
       ##### Card with Chromosomes plot and other options --------------------------------------------------------
        card(card_header("Choose chromosome"),
