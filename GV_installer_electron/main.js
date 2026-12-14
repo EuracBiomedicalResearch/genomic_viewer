@@ -7,7 +7,7 @@ const createDesktopShortcut = require('create-desktop-shortcuts');
 
 //Uninstallation settings
 function scheduleWindowsCleanup() {
-  const appName = app.getName(); // e.g., 'Genomic Viewer'
+  const appName = app.getName(); // e.g., 'Omnium Genomic Viewer'
   const roamingPath = path.join(os.homedir(), 'AppData', 'Roaming', appName);
   const localPath = path.join(os.homedir(), 'AppData', 'Local', appName);
   const cachePath = app.getPath('cache');
@@ -214,7 +214,7 @@ ipcMain.handle('open-docker-desktop', async () => {
   }
 });
 
-// Pull Docker image for Genomic Viewer
+// Pull Docker image for Omnium Genomic Viewer
 ipcMain.handle('pull-docker-image', async (event, imageName) => {
   return new Promise((resolve) => {
     const pull = spawn('docker', ['pull', imageName], { shell: true });
@@ -332,20 +332,20 @@ ipcMain.handle('choose-launcher-location', async () => {
 
   // Detect platform and set filename + filters
   if (platform === 'win32') {
-    defaultFileName = 'GenomicViewer_win.bat';
+    defaultFileName = 'OmniumGenomicViewer_win.bat';
     filters = [{ name: 'Batch Files', extensions: ['bat'] }];
   } else if (platform === 'linux') {
-    defaultFileName = 'GenomicViewer_linux.sh';
+    defaultFileName = 'OmniumGenomicViewer_linux.sh';
     filters = [{ name: 'Shell Scripts', extensions: ['sh'] }];
   } else if (platform === 'darwin') {
-    defaultFileName = 'GenomicViewer_mac.sh';
+    defaultFileName = 'OmniumGenomicViewer_mac.sh';
     filters = [{ name: 'Shell Scripts', extensions: ['sh'] }];
   } else {
     return { canceled: true, error: 'Unsupported OS' };
   }
 
   const result = await dialog.showSaveDialog({
-    title: 'Save Genomic Viewer Launcher',
+    title: 'Save Omnium Genomic Viewer Launcher',
     defaultPath: defaultFileName,
     filters,
   });
@@ -369,11 +369,11 @@ ipcMain.handle('save-launcher-file', async (event, { scriptPath, platform }) => 
     let fileName;
 
     if (platform === 'win32') {
-      fileName = 'GenomicViewer_win.bat';
+      fileName = 'OmniumGenomicViewer_win.bat';
     } else if (platform === 'linux') {
-      fileName = 'GenomicViewer_linux.sh';
+      fileName = 'OmniumGenomicViewer_linux.sh';
     } else if (platform === 'darwin') {
-      fileName = 'GenomicViewer_mac.sh';
+      fileName = 'OmniumGenomicViewer_mac.sh';
     } else {
       throw new Error('Unsupported platform');
     }
@@ -399,8 +399,8 @@ ipcMain.handle('save-launcher-file', async (event, { scriptPath, platform }) => 
 ipcMain.handle('copy-config-file', async (event, { dataDir }) => {
   try {
     fs.mkdirSync(dataDir, { recursive: true });
-    const sourceConfig = path.join(__dirname, 'assets', 'GenomicViewer_config.yml');
-    const destConfig = path.join(dataDir, 'GenomicViewer_config.yml');
+    const sourceConfig = path.join(__dirname, 'assets', 'OmniumGV_tutorial_config.yml');
+    const destConfig = path.join(dataDir, 'OmniumGV_tutorial_config.yml');
     fs.copyFileSync(sourceConfig, destConfig);
     return { success: true };
   } catch (err) {
@@ -498,21 +498,21 @@ ipcMain.handle('create-shortcut', async (event, { scriptPath }) => {
     shortcutOptions.windows = {
       filePath: scriptPath,
       outputPath: desktopPath,
-      name: 'Genomic Viewer',
+      name: 'Omnium Genomic Viewer',
       icon: getAssetPath('GV_icon.ico')
     };
   } else if (process.platform === 'linux') {
     shortcutOptions.linux = {
       filePath: scriptPath,
       outputPath: desktopPath,
-      name: 'Genomic Viewer',
+      name: 'Omnium Genomic Viewer',
       icon: getAssetPath('GV_icon.png'),
     };
   } else if (process.platform === 'darwin') {
     shortcutOptions.osx = {
       filePath: scriptPath,
       outputPath: desktopPath,
-      name: 'Genomic Viewer',
+      name: 'Omnium Genomic Viewer',
       icon: getAssetPath('GV_icon.icns'),
       overwrite: true,
     };
@@ -522,7 +522,7 @@ ipcMain.handle('create-shortcut', async (event, { scriptPath }) => {
   
   // Patch ONLY Linux desktop file to add Terminal=true so that the app opens also a terminal to watch progress and messages
   if (process.platform === 'linux') {
-  const desktopFile = path.join(desktopPath, 'Genomic Viewer.desktop');
+  const desktopFile = path.join(desktopPath, 'Omnium Genomic Viewer.desktop');
 
   try {
     if (fs.existsSync(desktopFile)) {
@@ -564,11 +564,11 @@ return { success: result };
 let shortcutPath;
 
 if (process.platform === 'win32') {
-  shortcutPath = path.join(os.homedir(), 'Desktop', 'Genomic Viewer.lnk');
+  shortcutPath = path.join(os.homedir(), 'Desktop', 'Omnium Genomic Viewer.lnk');
 } else if (process.platform === 'linux') {
-  shortcutPath = path.join(os.homedir(), 'Desktop', 'Genomic Viewer.desktop');
+  shortcutPath = path.join(os.homedir(), 'Desktop', 'Omnium Genomic Viewer.desktop');
 } else if (process.platform === 'darwin') {
-  shortcutPath = path.join(os.homedir(), 'Desktop', 'Genomic Viewer.app');
+  shortcutPath = path.join(os.homedir(), 'Desktop', 'Omnium Genomic Viewer.app');
 }
 
 if (shortcutPath) {

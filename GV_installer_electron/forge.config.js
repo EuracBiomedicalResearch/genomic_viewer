@@ -22,7 +22,7 @@ module.exports = {
       config: {
 		certificateFile: './cert.pfx',
 		certificatePassword: process.env.CERTIFICATE_PASSWORD,
-		name: 'GenomicViewer',
+		name: 'Omnium Genomic Viewer',
 		authors: 'Sara Lago - Eurac Research',
         skipCreateDesktopShortcut: true,
         skipCreateStartMenuShortcut: true,
@@ -60,8 +60,8 @@ module.exports = {
     {
       name: '@electron-forge/maker-dmg',         // macOS .dmg
       config: {
-        name: 'GenomicViewer',
-		volumeName: 'GenomicViewer',
+        name: 'Omnium Genomic Viewer',
+		volumeName: 'Omnium Genomic Viewer',
       },
 	  arch: ['x64', 'arm64'], // to allow both macos architectures
     },
