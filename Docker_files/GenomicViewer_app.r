@@ -50,18 +50,31 @@ loadConfig <- function(usr.path)
       ## By putting "" at the beginning of the path, we make it append "/" and
       ## obtain an absolute path.
       default.path <- file.path("", "data", "OmniumGV_tutorial_config.yml") # make this to be the tutorial
-      empty.config <- list(data.dir = NULL, ref.genome = "hg19",
-                           bw.dir = NULL, bw.file = NULL, bw.names = NULL, 
-                           bedpe.dir = NULL, bedpe.file = NULL, bedpe.names = NULL, 
-                           bed.dir = NULL, bed.file = NULL, bed.names = NULL, 
-                           hic.dir = NULL, hic.file = NULL, hic.names = NULL, 
-                           gwas.dir = NULL, gwas.file = NULL, gwas.names = NULL, 
-                           cat.dir = NULL, cat.file = NULL, cat.names = NULL, 
-                           reg.dir = NULL, reg.file = NULL, 
-                           notes = "Configuration file empty.\n 
-                           Please upload a valid configuration file."
+      # define empty config file content
+      empty.config <- list(data.dir = "data", ref.genome = "hg19",
+                           bw.dir = "", bw.file = "", bw.names = "", 
+                           bedpe.dir = "", bedpe.file = "", bedpe.names = "", 
+                           bed.dir = "", bed.file = "", bed.names = "", 
+                           hic.dir = "", hic.file = "", hic.names = "", 
+                           gwas.dir = "", gwas.file = "", gwas.names = "", 
+                           cat.dir = "", cat.file = "", cat.names = "", 
+                           reg.dir = "", reg.file = "", 
+                           notes = "Configuration file empty.\nPlease upload a valid configuration file.\nA config template has been saved in the working directory."
                           )
-  
+      # make attributes quoted and save template
+      empty.config <- lapply(empty.config, function(x) {
+        if (is.character(x)) {
+          attr(x, "quoted") <- TRUE
+        }
+        x
+      })
+      yaml::write_yaml(
+        list(default = empty.config),
+        file = file.path("", "data", "empty_config.yml")
+      )
+      # define empty config path  
+      empty.config <- file.path("", "data", "empty_config.yml")
+      
       usrConfPath <- if (file.exists(default.path)) {
           default.path
         } else {
@@ -86,7 +99,7 @@ loadConfig <- function(usr.path)
   # Load <- file and handle parsing errors like invalid YAML, bad
   # indentation, missing ":".
   if (is.null(usrConfPath)) {
-    config <- empty.config
+    config <- config::get(file = empty.config)
   } else {
     config <- tryCatch(
       config::get(file = usrConfPath),
@@ -559,6 +572,7 @@ tags$head(
 
   "))
 ),
+
   page_fillable(
     layout_columns(
       navset_card_underline(
@@ -587,11 +601,16 @@ tags$head(
                         ),
                         # Zoom section
                         div(id = "stickyBottomPanel", style="display:flex; flex-direction:column; width:100%",
-                            fluidRow(column(width = 1, actionButton("leftscroll", HTML("&laquo;"), width = "50%", height = "50%", style = "font-size: 95%; font-weight: 800; padding:0px 13px 0px 13px; line-height: 1; color: black; background-color: lightgrey; margin-top: -11px; margin-left: 5px; margin-right: 15px"), style = "padding: 0px 1pxposition: relative; z-index: 2;"),
-                                     column(width = 10, div(plotOutput("plot", brush = brushOpts(id = "plot_brush", direction = c("x"), delay = 15000), inline=T), style = "width: 115%; margin-left: -8%; position: relative;"),style = "padding: 0px; overflow: visible;"
-                            ),
-                                     column(width = 1, actionButton("rightscroll", HTML("&raquo;"), width = "50%", height = "50%", style = "font-size: 95%; font-weight: 800; padding:0px 13px 0px 13px; line-height: 1; color: black; background-color: lightgrey; margin-top: -11px; margin-left: 15px; margin-right: 5px"), style = "padding: 0px 1pxposition: relative; z-index: 2;")
-                            ),
+                        fluidRow(div(style = "display: flex; align-items: center; width: 100%;", 
+                                     div(style = "flex: 0 0 35px; padding: 0px 1px; position: relative; z-index: 2;",
+                                         actionButton("leftscroll", HTML("&laquo;"),  width = "60%", height = "50%", style = "font-size: 95%; font-weight: 800; padding:0px 13px 0px 13px; line-height: 1; color: black; background-color: lightgrey; margin-top: -20px; margin-left: 5px; margin-right: 15px")
+                                         ),
+                                     div(style = "flex: 1; min-width: 0; position: relative; left: -45px;",
+                                         plotOutput("plot", brush = brushOpts(id = "plot_brush", direction = "x", delay = 15000), width = "109%", height = "35px")
+                                         ),
+                                     div(style = "flex: 0 0 35px; padding: 0px 1px; position: relative; z-index: 2;",
+                                         actionButton("rightscroll", HTML("&raquo;"), width = "60%", height = "50%", style = "font-size: 95%; font-weight: 800; padding:0px 13px 0px 13px; line-height: 1; color: black; background-color: lightgrey; margin-top: -20px; margin-left: 15px; margin-right: 5px")
+                                         ) ) ),
                             fluidRow(column(width = 2, h6(tags$b("Zoom-out:")), style = "text-align:right"),
                                      column(width = 1, actionButton("z2out", "2x", width = "70%", style = "font-size: 75%; font-weight: 800; padding:3px 5px; color: black; background-color: lightgrey"), style = "padding: 3px 5px"),
                                      column(width = 1,actionButton("z5out", "5x", width = "70%", style = "font-size: 75%; font-weight: 800; padding:3px 5px; color: black; background-color: lightgrey"), style = "padding: 3px 5px"),
@@ -793,7 +812,15 @@ server <- function(input, output, session){
     
     if (!extension %in% c("yml", "yaml")) {
       showNotification(
-        "Please upload a valid YAML file (.yml or .yaml).",
+        HTML(paste0(
+          "Please upload a valid YAML file (.yml or .yaml).<br>",
+          "Please ensure that the data are stored in the ",
+          as.character(tags$span(
+            "/data",
+            style = "font-family: monospace;"
+          )),
+          " directory."
+        )),
         type = "error",
         id = notification.id
       )
@@ -1359,7 +1386,7 @@ server <- function(input, output, session){
             panel.background = element_rect(fill = "transparent", colour = NA))
     p
   },
-  #width = "auto",
+  #width = "115%",
   height = 35,
   bg = "transparent"
  )
