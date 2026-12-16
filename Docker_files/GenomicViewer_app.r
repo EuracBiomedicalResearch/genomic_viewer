@@ -50,35 +50,35 @@ loadConfig <- function(usr.path)
       ## By putting "" at the beginning of the path, we make it append "/" and
       ## obtain an absolute path.
       default.path <- file.path("", "data", "OmniumGV_tutorial_config.yml") # make this to be the tutorial
-      # define empty config file content
-      empty.config <- list(data.dir = "data", ref.genome = "hg19",
-                           bw.dir = "", bw.file = "", bw.names = "", 
-                           bedpe.dir = "", bedpe.file = "", bedpe.names = "", 
-                           bed.dir = "", bed.file = "", bed.names = "", 
-                           hic.dir = "", hic.file = "", hic.names = "", 
-                           gwas.dir = "", gwas.file = "", gwas.names = "", 
-                           cat.dir = "", cat.file = "", cat.names = "", 
-                           reg.dir = "", reg.file = "", 
-                           notes = "Configuration file empty.\nPlease upload a valid configuration file.\nA config template has been saved in the working directory."
-                          )
-      # make attributes quoted and save template
-      empty.config <- lapply(empty.config, function(x) {
-        if (is.character(x)) {
-          attr(x, "quoted") <- TRUE
-        }
-        x
-      })
-      yaml::write_yaml(
-        list(default = empty.config),
-        file = file.path("", "data", "empty_config.yml")
-      )
-      # define empty config path  
-      empty.config <- file.path("", "data", "empty_config.yml")
-      
+
       usrConfPath <- if (file.exists(default.path)) {
           default.path
         } else {
           usrConfPath <- NULL
+          # define empty config file content
+          empty.config <- list(data.dir = "data", ref.genome = "hg19",
+                               bw.dir = "", bw.file = "", bw.names = "", 
+                               bedpe.dir = "", bedpe.file = "", bedpe.names = "", 
+                               bed.dir = "", bed.file = "", bed.names = "", 
+                               hic.dir = "", hic.file = "", hic.names = "", 
+                               gwas.dir = "", gwas.file = "", gwas.names = "", 
+                               cat.dir = "", cat.file = "", cat.names = "", 
+                               reg.dir = "", reg.file = "", 
+                               notes = "Configuration file empty.\nPlease upload a valid configuration file.\nA config template has been saved in the working directory."
+          )
+          # make attributes quoted and save template
+          empty.config <- lapply(empty.config, function(x) {
+            if (is.character(x)) {
+              attr(x, "quoted") <- TRUE
+            }
+            x
+          })
+          yaml::write_yaml(
+            list(default = empty.config),
+            file = file.path("", "data", "empty_config.yml")
+          )
+          # define empty config path  
+          empty.config <- file.path("", "data", "empty_config.yml")
         }
       } else {
         usrConfPath <- usr.path
@@ -596,8 +596,7 @@ tags$head(
                         # Main plot
                         div(
                           style = "flex-grow:1; overflow-y:auto;",
-                          svgPanZoomOutput(outputId = "res", width = "auto", height = "auto") %>% withSpinner(color = "salmon", type = 6, size = 0.5),
-                          imageOutput("plot.test", inline = T) %>% withSpinner(color = "salmon", type = 6, size = 0.5),
+                          uiOutput("main.plot") %>%  withSpinner(color = "salmon", type = 6, size = 0.5)
                         ),
                         # Zoom section
                         div(id = "stickyBottomPanel", style="display:flex; flex-direction:column; width:100%",
@@ -776,7 +775,8 @@ server <- function(input, output, session){
         
         tags$div(
           style = "font-size: 85%; color: grey;",
-          "Only YML configuration files (.yml or .yaml) are accepted."
+          "Only YML configuration files (.yml or .yaml) are accepted.\n
+          Please ensure that the data are stored in the 'data' directory created upon installation."
         ),
         
         tags$hr(),
@@ -812,15 +812,7 @@ server <- function(input, output, session){
     
     if (!extension %in% c("yml", "yaml")) {
       showNotification(
-        HTML(paste0(
-          "Please upload a valid YAML file (.yml or .yaml).<br>",
-          "Please ensure that the data are stored in the ",
-          as.character(tags$span(
-            "/data",
-            style = "font-family: monospace;"
-          )),
-          " directory."
-        )),
+        "Please upload a valid YAML file (.yml or .yaml).<br>",
         type = "error",
         id = notification.id
       )
@@ -1171,14 +1163,22 @@ server <- function(input, output, session){
   })
 
   ##---------------------- Output genomic view plot:
-
-  tracks <- reactive({
+  
+  use.png <- reactive({
     req(plot.ready(), reactiveChr())
+    files <- unlist(
+      list(bw.file(), bedpe.file(), bed.file(),
+           hic.file(), gwas.file(), cat.file()),
+      use.names = FALSE
+    )
+    total.size <- sum(file.size(files)) / 2^30
+    total.size > 2 | (reactiveChrend() - reactiveChrstart()) > 50e+6
+  })
+  
+  ## For SVG
+  tracks <- reactive({
+    req(!use.png())
     genes.hgnc <- genes.hgnc()
-    files <- unlist(list(bw.file(), bedpe.file(), bed.file(), hic.file(), gwas.file(), cat.file()), use.names = FALSE)
-    total.size <- sum(file.size(files)) / 1^30
-    req(total.size <= 1 | (total.size >= 1 &
-           (reactiveChrend() - reactiveChrstart()) <= 5e+05))
     result <- tryCatch({
         suppressWarnings(
     plotgardener.shiny.function(bw.file = bw.file(),
@@ -1214,18 +1214,16 @@ server <- function(input, output, session){
   })
   
   ### ADD INTERACTIVITY START
-  ###TEST
   popover.full.threshold <- 5e6
   full.popovers <- reactive({
     (reactiveChrend() - reactiveChrstart()) <= popover.full.threshold
   })
-  ###END TEST
-  
+
   popover.metadata <- reactive({
-    req(plot.ready(), reactiveChr())
-    
+    req(!use.png())
     # Extract track-specific information
     ### Extract data for track names
+    
     # bw files have special handling due to alternative plotting modes
     bw.track.names <- if (input$bw.mode == "Profile and Heatmap") {
       rep(bw.names(), 2)} else {bw.names()}
@@ -1298,6 +1296,7 @@ server <- function(input, output, session){
   
  # Print main plot SVG with popovers 
   output$res <- renderSvgPanZoom({
+    req(!use.png())
     svg <- QUIET(svglite:::inlineSVG(tracks()))
     svg <- QUIET(add_popovers(
       svg = svg,
@@ -1321,18 +1320,13 @@ server <- function(input, output, session){
     
   })
   ### END OF ADD INTERACTIVITY
-  
+  ## For PNG
   image <- reactive({
-    req(plot.ready(), reactiveChr())
+    req(use.png())
     genes.hgnc <- genes.hgnc()
-    
-    files <- unlist(list(bw.file(), bedpe.file(), bed.file(), hic.file(), gwas.file(), cat.file()), use.names = FALSE)
-    total.size <- sum(file.size(files)) / 1^30
-    cond <-  req(total.size > 1 & (reactiveChrend() - reactiveChrstart()) > 5e+05)
-    if (!cond) return(NULL)
-
     outfile <- tempfile(fileext='.png')
     png(outfile, width =1200, height=900, res = 120)
+    suppressWarnings(
     plotgardener.shiny.function(bw.file = bw.file(),
                                 hic.file = hic.file(),
                                 bed.file = bed.file(),
@@ -1356,6 +1350,7 @@ server <- function(input, output, session){
                                 genome = gsub( " .*", "", input$ref.genome),
                                 cytoband = Cytoband(),
                                 ideogram = reactiveIdeogram())
+    )
 
     dev.off()
     list(src = outfile,
@@ -1367,6 +1362,18 @@ server <- function(input, output, session){
     req(image())
     image()
   }, deleteFile = F)
+  
+  ### Render either SVG or PNG
+  output$main.plot <- renderUI({
+    req(plot.ready(), reactiveChr())
+    if (use.png()) {
+      imageOutput("plot.test", inline = TRUE)  %>%
+        withSpinner(color = "salmon", type = 6, size = 0.5)
+    } else {
+      svgPanZoomOutput("res", width = "auto", height = "auto")  %>%
+        withSpinner(color = "salmon", type = 6, size = 0.5)
+    }
+  })
   
 
   ##-------------------- Output zooming region plot:
