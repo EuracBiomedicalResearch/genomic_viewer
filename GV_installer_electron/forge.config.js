@@ -22,7 +22,7 @@ module.exports = {
       config: {
 		certificateFile: './cert.pfx',
 		certificatePassword: process.env.CERTIFICATE_PASSWORD,
-		name: 'Omnium Genomic Viewer',
+		name: 'OmniumGenomicViewer',
 		authors: 'Sara Lago - Eurac Research',
         skipCreateDesktopShortcut: true,
         skipCreateStartMenuShortcut: true,
