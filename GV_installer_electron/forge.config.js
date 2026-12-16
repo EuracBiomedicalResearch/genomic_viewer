@@ -46,17 +46,6 @@ module.exports = {
 			},
 		},
     },
-	{
-      name: '@electron-forge/maker-rpm',	// Linux Fedora (.rpm)
-      config: {
-        options: {
-          fpm: [
-            "--rpm-sign",
-            "--key=6AE934E9EA6E27DF"
-          ]
-        }
-      }
-	},
     {
       name: '@electron-forge/maker-dmg',         // macOS .dmg
       config: {
