@@ -4,6 +4,9 @@
 # 1) In the popover_data$track.names variable the order of names reflects the order
 #    of the tracks in the plot: BW, BED, CAT, BEDPE, GWAS.
 
+## Suppress warnings!
+QUIET2 <- suppressWarnings
+
 add_popovers <- function(svg, popover_data, Start, End, cat.collapse, full = TRUE) {
   
   ###--- Initial controls
@@ -31,11 +34,11 @@ add_popovers <- function(svg, popover_data, Start, End, cat.collapse, full = TRU
   # Extract rectangle information
   rect_info <- data.frame(
     index = seq_along(rects),
-    x = as.numeric(xml2::xml_attr(rects, "x")),
-    y = as.numeric(xml2::xml_attr(rects, "y")),
-    width = as.numeric(xml2::xml_attr(rects, "width")),
-    height = as.numeric(xml2::xml_attr(rects, "height")),
-    style = xml2::xml_attr(rects, "style"),
+    x = QUIET2(as.numeric(xml2::xml_attr(rects, "x"))),
+    y = QUIET2(as.numeric(xml2::xml_attr(rects, "y"))),
+    width = QUIET2(as.numeric(xml2::xml_attr(rects, "width"))),
+    height = QUIET2(as.numeric(xml2::xml_attr(rects, "height"))),
+    style = QUIET2(xml2::xml_attr(rects, "style")),
     stringsAsFactors = FALSE
   )
   
@@ -221,16 +224,16 @@ add_popovers <- function(svg, popover_data, Start, End, cat.collapse, full = TRU
   polygon_info <- polygon_info %>%
     dplyr::mutate(
       x = vapply(points, function(p) {
-        coords <- as.numeric(
+        coords <- QUIET2(as.numeric(
           unlist(strsplit(trimws(p), "[,[:space:]]+"))
-        )
+        ))
         coords[1]
       }, numeric(1)),
       
       y = vapply(points, function(p) {
-        coords <- as.numeric(
+        coords <- QUIET2(as.numeric(
           unlist(strsplit(trimws(p), "[,[:space:]]+"))
-        )
+        ))
         coords[2]
       }, numeric(1))
     )
@@ -272,10 +275,10 @@ add_popovers <- function(svg, popover_data, Start, End, cat.collapse, full = TRU
   # Extract circles information
   circle_info <- data.frame(
     index = seq_along(circles),
-    x = as.numeric(xml2::xml_attr(circles, "cx")),
-    y = as.numeric(xml2::xml_attr(circles, "cy")),
-    r = as.numeric(xml2::xml_attr(circles, "r")),
-    style = xml2::xml_attr(circles, "style")
+    x = QUIET2(as.numeric(xml2::xml_attr(circles, "cx"))),
+    y = QUIET2(as.numeric(xml2::xml_attr(circles, "cy"))),
+    r = QUIET2(as.numeric(xml2::xml_attr(circles, "r"))),
+    style = QUIET2(xml2::xml_attr(circles, "style"))
   )
   
   # Find track rectangles indices of GWAS tracks
@@ -410,14 +413,14 @@ get_polygon_bounds <- function(polygon) {
   
   points <- xml2::xml_attr(polygon, "points")
   
-  coords <- as.numeric(
+  coords <- QUIET2(as.numeric(
     unlist(
       strsplit(
         trimws(points),
         "[,[:space:]]+"
       )
     )
-  )
+  ))
   
   if (length(coords) < 6 || length(coords) %% 2 != 0) {
     return(c(

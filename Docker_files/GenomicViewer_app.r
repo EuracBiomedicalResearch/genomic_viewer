@@ -550,11 +550,21 @@ ui <- suppressWarnings(page_sidebar(
 })();"
 )),
   ### END OF SVG POPUP STYLE
+tags$head(
+  tags$style(HTML("
+    /* Hide empty navigation tabs */
+    #main_nav .nav-item:has(.nav-link:empty) {
+      display: none !important;
+    }
 
+  "))
+),
   page_fillable(
     layout_columns(
       navset_card_underline(
+            id = "main_nav",
             title = "Selected genomic region",
+            header = NULL,
             div(style = "overflow-y: hidden;", h6(textOutput("sel.coord"), style = "font-size:14px; padding:8px 8px;")),
               # Panel with plot ----------------------------------------------------------------------------------
             nav_panel("Plot", class = "gap-2 p-0 border-0 align-items-top margin-bottom-240px",
@@ -681,7 +691,7 @@ ui <- suppressWarnings(page_sidebar(
                 fluidRow(h6(tags$b("Categorical classification")),tags$hr(), 
                   # GO button circular hierarchy
                   actionButton("run.stat4", label = tagList(icon("play"), " Run"), class = "run-button", width = "12%"),
-                  card(full_screen = T, class = "border-0 shadow-none plot-card  .yscrolling-card", 
+                  card(full_screen = T, class = "border-0 shadow-none plot-card yscrolling-card", 
                        uiOutput("categories.plot.ui")), verbatimTextOutput('warn.message4')),
                 # print manhattan plot with whole chr and zoom-in
                 fluidRow(h6(tags$b("Manhattan plot")),tags$hr(), 
@@ -753,7 +763,7 @@ server <- function(input, output, session){
         tags$hr(),
         
         footer = tagList(
-          modalButton("Cancel"),
+          actionButton("cancel.config.upload", "Cancel"),
           actionButton(
             "confirm.config.upload",
             "Validate configuration",
@@ -766,13 +776,16 @@ server <- function(input, output, session){
       )
     )
   })
+  
+
   ##---------------------- END UPLOAD USER CONFIGURATION
   
   ##---------------------- VALIDATE LOADED CONFIG
+  notification.id <- "config_notification"
   # Validate uploaded configuration
   observeEvent(input$confirm.config.upload, {
     req(input$config.file)
-    print(input$config.file$datapath)
+    removeNotification("config_notification")
     #uploaded.file <- input$config.file$datapath
     
     # Check extension
@@ -781,7 +794,8 @@ server <- function(input, output, session){
     if (!extension %in% c("yml", "yaml")) {
       showNotification(
         "Please upload a valid YAML file (.yml or .yaml).",
-        type = "error"
+        type = "error",
+        id = notification.id
       )
       return()
     }
@@ -797,7 +811,8 @@ server <- function(input, output, session){
       showNotification(
         "Configuration is incomplete. Please check the required keys.",
         type = "error",
-        duration = NULL
+        duration = NULL,
+        id = notification.id,
       )
       return()
     }
@@ -810,7 +825,8 @@ server <- function(input, output, session){
       showNotification(
         paste("Invalid reference genome:", e$message),
         type = "error",
-        duration = NULL
+        duration = NULL,
+        id = notification.id
       )
       FALSE
     })
@@ -823,7 +839,8 @@ server <- function(input, output, session){
       showNotification(
         paste("Invalid data directory:", e$message),
         type = "error",
-        duration = NULL
+        duration = NULL,
+        id = notification.id
       )
       NULL
     })
@@ -836,7 +853,8 @@ server <- function(input, output, session){
         showNotification(
           paste("Invalid data format:", e$message),
           type = "error",
-          duration = NULL
+          duration = NULL,
+          id = notification.id
         )
         NULL
       })
@@ -858,6 +876,19 @@ server <- function(input, output, session){
     )
     
   })
+  
+  # Cancel configuration upload
+  observeEvent(input$cancel.config.upload, {
+    removeNotification("config_notification")
+    removeModal()
+  })
+  
+  # Remove notification when new config uploaded
+  observeEvent(input$config.file, {
+    removeNotification("config_notification")
+  })
+  
+  
   ##---------------------- END VALIDATE LOADED CONFIG
   ## simplify file names
   bw.file <- reactive({
@@ -1118,8 +1149,8 @@ server <- function(input, output, session){
     req(plot.ready(), reactiveChr())
     genes.hgnc <- genes.hgnc()
     files <- unlist(list(bw.file(), bedpe.file(), bed.file(), hic.file(), gwas.file(), cat.file()), use.names = FALSE)
-    total.size <- sum(file.size(files)) / 2^30
-    req(total.size <= 2 | (total.size >= 2 &
+    total.size <- sum(file.size(files)) / 1^30
+    req(total.size <= 1 | (total.size >= 1 &
            (reactiveChrend() - reactiveChrstart()) <= 5e+05))
     result <- tryCatch({
         suppressWarnings(
@@ -1269,8 +1300,8 @@ server <- function(input, output, session){
     genes.hgnc <- genes.hgnc()
     
     files <- unlist(list(bw.file(), bedpe.file(), bed.file(), hic.file(), gwas.file(), cat.file()), use.names = FALSE)
-    total.size <- sum(file.size(files)) / 2^30
-    cond <-  req(total.size > 2 & (reactiveChrend() - reactiveChrstart()) > 5e+05)
+    total.size <- sum(file.size(files)) / 1^30
+    cond <-  req(total.size > 1 & (reactiveChrend() - reactiveChrstart()) > 5e+05)
     if (!cond) return(NULL)
 
     outfile <- tempfile(fileext='.png')
@@ -1328,7 +1359,7 @@ server <- function(input, output, session){
             panel.background = element_rect(fill = "transparent", colour = NA))
     p
   },
-  width = "auto",
+  #width = "auto",
   height = 35,
   bg = "transparent"
  )
@@ -2021,6 +2052,7 @@ server <- function(input, output, session){
         updateNumericInput(session = getDefaultReactiveDomain(), "chrstart", value = 1)
         updateNumericInput(session = getDefaultReactiveDomain(), "chrend", value = chrom.cen.df$chr.len[which(chrom.cen.df$chr == chrom.cen.df$chr[x2$x])])
       }
+      shinyjs::delay(100, shinyjs::click("go"))
     }
   })
   ##--------------------- END OF Chromosome plot and additional options
