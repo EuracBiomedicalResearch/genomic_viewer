@@ -16,16 +16,16 @@ shiny_read_table_function <- function(bed.file,
   if(length(bed.file) > 0){
     for (i in 1:length(bed.file)){
       if(endsWith(bed.file[i], ".bed") == TRUE){
-      bed.tab <- read_delim(
-        bed.file[i], "\t", col_names = FALSE,
-        col_types = list(X2 = col_integer(), X3 = col_integer()) )
-     colnames(bed.tab)[1:3] <- c("chr", "start", "end")
-     bed.tab <- dplyr::filter(bed.tab,
-                              chr == chrom & start >= Start & end <= End)
-     bed.tab.list[[i]] <- bed.tab
+        bed.tab <- read_delim(
+          bed.file[i], "\t", col_names = FALSE,
+          col_types = list(X2 = col_integer(), X3 = col_integer()) )
+        colnames(bed.tab)[1:3] <- c("chr", "start", "end")
+        bed.tab <- dplyr::filter(bed.tab,
+                                 chr == chrom & start >= Start & end <= End)
+        bed.tab.list[[i]] <- bed.tab
       } else {
         bed.tab.list[[1]] <- data.frame(chr = "", start = "", end ="")
-        }
+      }
     }
   } else {
     bed.tab.list[[1]] <- data.frame(chr = "", start = "", end ="")
@@ -35,20 +35,20 @@ shiny_read_table_function <- function(bed.file,
   bedpe.tab.list <- list()
   if(length(bedpe.file) > 0){
     for (i in 1:length(bedpe.file)){
-     bedpe.tab <- read_delim(
-       bedpe.file[i], "\t", col_names = FALSE,
-       col_types = list(X2 = col_integer(), X3 = col_integer(),
-                        X5 = col_integer(), X6 = col_integer()) )
-     colnames(bedpe.tab)[1:6] <- c("chrA", "startA", "endA", "chrB", "startB",
-                                   "endB")
-     # This way all the interactions that START or ENDS UP in the selected
-     # region will be give even if they STARt or FINISH outside of the rgion,
-     # to restrict this parameter you can substitute | with & between the
-     # two A and B conditions.
-     bedpe.tab <- dplyr::filter(
-       bedpe.tab,
-       chrA == chrom & startA >= Start & endA <= End |
-         chrB == chrom & startB >= Start & endB <= End)
+      bedpe.tab <- read_delim(
+        bedpe.file[i], "\t", col_names = FALSE,
+        col_types = list(X2 = col_integer(), X3 = col_integer(),
+                         X5 = col_integer(), X6 = col_integer()) )
+      colnames(bedpe.tab)[1:6] <- c("chrA", "startA", "endA", "chrB", "startB",
+                                    "endB")
+      # This way all the interactions that START or ENDS UP in the selected
+      # region will be give even if they STARt or FINISH outside of the rgion,
+      # to restrict this parameter you can substitute | with & between the
+      # two A and B conditions.
+      bedpe.tab <- dplyr::filter(
+        bedpe.tab,
+        chrA == chrom & startA >= Start & endA <= End |
+          chrB == chrom & startB >= Start & endB <= End)
       bedpe.tab.list[[i]] <- bedpe.tab
     }
   } else {
@@ -76,7 +76,7 @@ shiny_read_table_function <- function(bed.file,
   gwas.tab.list <- list()
   if(length(gwas.file) > 0){
     in.chrom <- chrom
-   for (i in 1:length(gwas.file)){
+    for (i in 1:length(gwas.file)){
       gwas.tab <- read_delim(gwas.file[i],"\t", col_names = TRUE,
                              col_types = list(pos = col_integer(),
                                               p = col_double()))
@@ -84,8 +84,8 @@ shiny_read_table_function <- function(bed.file,
       gwas.tab <- dplyr::filter(gwas.tab,
                                 chrom == in.chrom & pos >= Start & pos <= End)
       gwas.tab$p <- format(gwas.tab$p, scientific = T)
-     gwas.tab.list[[i]] <- gwas.tab
-   }
+      gwas.tab.list[[i]] <- gwas.tab
+    }
   } else {
     gwas.tab.list[[1]] <- data.frame(chrom = "", pos = "", p ="", snp = "")
   }

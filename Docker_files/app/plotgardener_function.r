@@ -48,16 +48,16 @@ plotgardener.shiny.function <- function(bw.file,
   # define assembly for non-default genomes
   if (genome == "mm39"){
     genome <- assembly(Genome = "mm39",
-                     TxDb = "TxDb.Mmusculus.UCSC.mm39.knownGene",
-                     OrgDb = "org.Mm.eg.db",
-                     BSgenome = "BSgenome.Mmusculus.UCSC.mm39")
+                       TxDb = "TxDb.Mmusculus.UCSC.mm39.knownGene",
+                       OrgDb = "org.Mm.eg.db",
+                       BSgenome = "BSgenome.Mmusculus.UCSC.mm39")
 
   } else if (genome == "T2T") {
     genome <- assembly(Genome = "T2T",
-                    OrgDb = "org.Hs.eg.db",
-                    TxDb = "TxDb.Hsapiens.UCSC.T2T.knownGene",
-                    BSgenome = "BSgenome.Hsapiens.NCBI.T2T.CHM13v2.0",
-                    gene.id.column = "SYMBOL")
+                       OrgDb = "org.Hs.eg.db",
+                       TxDb = "TxDb.Hsapiens.UCSC.T2T.knownGene",
+                       BSgenome = "BSgenome.Hsapiens.NCBI.T2T.CHM13v2.0",
+                       gene.id.column = "SYMBOL")
   }
 
   # Calculate the max y-axis scale value for bigwig depending on the user selected option. A value will be assigned to each bw.
@@ -94,7 +94,7 @@ plotgardener.shiny.function <- function(bw.file,
       maxScore <- maxScore[order(match(names(maxScore), bw.names))]
     }
 
-  # Add colors based on bigwig score to be used in the Heatmap version of bigwig tracks
+    # Add colors based on bigwig score to be used in the Heatmap version of bigwig tracks
     ## Conditional binsize
     if ((end - start) < 10e+05){
       binsize = NA
@@ -111,35 +111,35 @@ plotgardener.shiny.function <- function(bw.file,
     ## Define binning of the selected region
     if (bw.mode == "Heatmap" | bw.mode == "Profile and Heatmap"){
       if(!is.na(binsize)){
-       bin <- seq(from = start, to = end, by = binsize)
-    ## Subset the bw file based on the new binning and assign score for colouring
-       score.new <- c()
+        bin <- seq(from = start, to = end, by = binsize)
+        ## Subset the bw file based on the new binning and assign score for colouring
+        score.new <- c()
         start.new <- c()
         end.new <- c()
         bw.list <- list()
-       hm.colors <- list()
+        hm.colors <- list()
         for (i in 1:length(bw.file)){
           bw <- readBigwig(bw.file[i], chrom = paste("chr", chr, sep=""), chromstart = start, chromend = end)
           for (b in 1:length(bin)){
-             score.new <- c(score.new, mean(bw$score[which(bw$start >= bin[b] & bw$end <= (bin[b]+binsize))]))
-             start.new <- c(start.new, bin[b])
+            score.new <- c(score.new, mean(bw$score[which(bw$start >= bin[b] & bw$end <= (bin[b]+binsize))]))
+            start.new <- c(start.new, bin[b])
             end.new <- c(end.new, bin[b]+binsize)
-           }
+          }
 
-        bw.new <- data.frame(chr=paste("chr",chr, sep=""),
-                         start=start.new,
-                         end=end.new,
-                         score=score.new)
-         bw.list[[i]] <- bw.new
+          bw.new <- data.frame(chr=paste("chr",chr, sep=""),
+                               start=start.new,
+                               end=end.new,
+                               score=score.new)
+          bw.list[[i]] <- bw.new
           hm.colors[[i]] <- mapColors(vector = score.new, palette = colorRampPalette(c("#2D3164", "#E4DA64", "#E6d25c", "#EAB720","#EAA928", "#E89E16", "#F1731D", "#F5191C")), range = c(0, 50)) #c("white","#4Cb9cc", "#005691","#00366C")
         }
-       } else {
-         hm.colors <- list()
-           for (i in 1:length(bw.file)){
-             bwScore <- c(readBigwig(bw.file[i], chrom = paste("chr", chr, sep=""), chromstart = start, chromend = end)$score)
-              hm.colors[[i]] <- mapColors(vector = bwScore, palette = colorRampPalette(c("#2D3164", "#E4DA64", "#E6d25c", "#EAB720","#EAA928", "#E89E16", "#F1731D", "#F5191C")), range = c(0, 50)) #c("white","#4Cb9cc", "#005691","#00366C")
-         }
-       }
+      } else {
+        hm.colors <- list()
+        for (i in 1:length(bw.file)){
+          bwScore <- c(readBigwig(bw.file[i], chrom = paste("chr", chr, sep=""), chromstart = start, chromend = end)$score)
+          hm.colors[[i]] <- mapColors(vector = bwScore, palette = colorRampPalette(c("#2D3164", "#E4DA64", "#E6d25c", "#EAB720","#EAA928", "#E89E16", "#F1731D", "#F5191C")), range = c(0, 50)) #c("white","#4Cb9cc", "#005691","#00366C")
+        }
+      }
     }
   }
 
@@ -226,7 +226,7 @@ plotgardener.shiny.function <- function(bw.file,
   ##### - Plot a segment to have the starting point for whatever other graph
   ## Plot fictitious range
   QUIET( plotRanges(data = data.frame(chr = paste("chr", chr, sep=""),
-                                     start = start, end = end),
+                                      start = start, end = end),
                     params = params, fill = "#7ecdbb", linecolor = NA,
                     y = y.coord, height = 0.1) )
   y.coord <- y.coord + 0.1
@@ -331,95 +331,95 @@ plotgardener.shiny.function <- function(bw.file,
   ## Plot bed files
   if(length(bed.file) > 0){
     # plot as ranges or as density based on the width of the genomic region
-     for (i in 1:length(bed.file)){
-       ## BED files
-       if(endsWith(bed.file[i], ".bed") == TRUE){
-         bed.track.h = 0.75
-          if(end - start <= 10e+6){
-         # bed signal
-        QUIET(
-        plotRanges(data = bed.file[i],
-                      collapse = endsWith(bed.file[i], ".bed"),
-                      fill = as.character(rep(paletteer_d("ggthemes::excel_Ion_Boardroom"), 5)[i]),
-                      y = paste(bed.track.h*conv, "b", sep=""), height = bed.track.h*conv,
-                      params = params) )
-       } else {
-         bed.den <- read.csv.sql(bed.file[i],
-                                 paste0("select V1, V2 from file where V1 = '",
-                                       paste0("chr", chr), "'"), sep="\t",
-                                 header = FALSE, eol = "\n")
-         bed.density.plot <- ggplot(bed.den, aes(x = V2)) +
-           geom_density(fill = as.character(rep(paletteer_d("ggthemes::excel_Ion_Boardroom"), 5)[i]), alpha = 0.7, bw = 50000, color = as.character(rep(paletteer_d("ggthemes::excel_Ion_Boardroom"), 5)[i])) +
-           xlim(start, end) +
-           theme_void() +
-           theme(
-             plot.margin = grid::unit(c(0,-7.4,0,-7.4), "mm"),
-             axis.text = element_blank(),
-             axis.title = element_blank(),
-             axis.ticks = element_blank(),
-             axis.line = element_blank(),
-             legend.position = "none",
-             panel.spacing = unit(0, "mm")
-           )
-           #theme(plot.margin = grid::unit(c(0,0,0,0), "mm"))
-         bed.den <- NULL
-         QUIET(
-           plotGG(bed.density.plot, x = 0, paste(bed.track.h*conv, "b", sep=""),
-                  height = bed.track.h*conv, width = 16, params = params) )
-         
-         ## DEBUG
-         gt <- ggplotGrob(bed.density.plot)
+    for (i in 1:length(bed.file)){
+      ## BED files
+      if(endsWith(bed.file[i], ".bed") == TRUE){
+        bed.track.h = 0.75
+        if(end - start <= 10e+6){
+          # bed signal
+          QUIET(
+            plotRanges(data = bed.file[i],
+                       collapse = endsWith(bed.file[i], ".bed"),
+                       fill = as.character(rep(paletteer_d("ggthemes::excel_Ion_Boardroom"), 5)[i]),
+                       y = paste(bed.track.h*conv, "b", sep=""), height = bed.track.h*conv,
+                       params = params) )
+        } else {
+          bed.den <- read.csv.sql(bed.file[i],
+                                  paste0("select V1, V2 from file where V1 = '",
+                                         paste0("chr", chr), "'"), sep="\t",
+                                  header = FALSE, eol = "\n")
+          bed.density.plot <- ggplot(bed.den, aes(x = V2)) +
+            geom_density(fill = as.character(rep(paletteer_d("ggthemes::excel_Ion_Boardroom"), 5)[i]), alpha = 0.7, bw = 50000, color = as.character(rep(paletteer_d("ggthemes::excel_Ion_Boardroom"), 5)[i])) +
+            xlim(start, end) +
+            theme_void() +
+            theme(
+              plot.margin = grid::unit(c(0,-7.4,0,-7.4), "mm"),
+              axis.text = element_blank(),
+              axis.title = element_blank(),
+              axis.ticks = element_blank(),
+              axis.line = element_blank(),
+              legend.position = "none",
+              panel.spacing = unit(0, "mm")
+            )
+          #theme(plot.margin = grid::unit(c(0,0,0,0), "mm"))
+          bed.den <- NULL
+          QUIET(
+            plotGG(bed.density.plot, x = 0, paste(bed.track.h*conv, "b", sep=""),
+                   height = bed.track.h*conv, width = 16, params = params) )
 
-         ## END DEBUG
-          } 
-       }
-         # BAM files
-         else {
-           if(end - start <= 10e+6){
-             bed.track.h = 6
-             # bam signal
-             QUIET(
-               plotRanges(data = bed.file[i],
-                          collapse = endsWith(bed.file[i], ".bed"),
-                          fill = as.character(rep(paletteer_d("ggthemes::excel_Ion_Boardroom"), 5)[i]),
-                          y = paste(bed.track.h*conv, "b", sep=""), height = bed.track.h*conv,
-                          params = params) )
-            } else {
-              bed.track.h = 0.75
-           bam.den <- plotgardener:::read_rangeData(
-             data = bed.file[i],
-             assembly = plotgardener:::parseAssembly(genome),
-             chrom = paste0("chr", chr),
-             start = start,
-             end = end
-           )
-           bam.density.plot <- ggplot(bam.den, aes(x = start)) +
-             geom_density(fill = as.character(rep(paletteer_d("ggthemes::excel_Ion_Boardroom"), 5)[i]), alpha = 0.7, bw = 50000, color = as.character(rep(paletteer_d("ggthemes::excel_Ion_Boardroom"), 5)[i])) +
-             xlim(start, end) +
-             theme_void() +
-             theme(
-               plot.margin = grid::unit(c(0,-7.4,0,-7.4), "mm"),
-               axis.text = element_blank(),
-               axis.title = element_blank(),
-               axis.ticks = element_blank(),
-               axis.line = element_blank(),
-               legend.position = "none",
-               panel.spacing = unit(0, "mm")
-             )
-           bam.den <- NULL
-           QUIET(
-             plotGG(bam.density.plot, x = 0, paste(bed.track.h*conv, "b", sep=""),
-                    height = bed.track.h*conv, width = 16, params = params) )
-         }
-       }
-       ## Add text labels
-       QUIET(
-         plotText(label = bed.names[i], fontsize = 10*(conv+0.2),
-                  fontcolor = rep(paletteer_d("ggthemes::excel_Ion_Boardroom"), 5)[i],
-                  x = -0.5, y = "0b", just = c("right", "bottom"),params = params) )
-       ## Increment y coord
-       y.coord <- y.coord+(bed.track.h*conv)
-     }
+          ## DEBUG
+          gt <- ggplotGrob(bed.density.plot)
+
+          ## END DEBUG
+        }
+      }
+      # BAM files
+      else {
+        if(end - start <= 10e+6){
+          bed.track.h = 6
+          # bam signal
+          QUIET(
+            plotRanges(data = bed.file[i],
+                       collapse = endsWith(bed.file[i], ".bed"),
+                       fill = as.character(rep(paletteer_d("ggthemes::excel_Ion_Boardroom"), 5)[i]),
+                       y = paste(bed.track.h*conv, "b", sep=""), height = bed.track.h*conv,
+                       params = params) )
+        } else {
+          bed.track.h = 0.75
+          bam.den <- plotgardener:::read_rangeData(
+            data = bed.file[i],
+            assembly = plotgardener:::parseAssembly(genome),
+            chrom = paste0("chr", chr),
+            start = start,
+            end = end
+          )
+          bam.density.plot <- ggplot(bam.den, aes(x = start)) +
+            geom_density(fill = as.character(rep(paletteer_d("ggthemes::excel_Ion_Boardroom"), 5)[i]), alpha = 0.7, bw = 50000, color = as.character(rep(paletteer_d("ggthemes::excel_Ion_Boardroom"), 5)[i])) +
+            xlim(start, end) +
+            theme_void() +
+            theme(
+              plot.margin = grid::unit(c(0,-7.4,0,-7.4), "mm"),
+              axis.text = element_blank(),
+              axis.title = element_blank(),
+              axis.ticks = element_blank(),
+              axis.line = element_blank(),
+              legend.position = "none",
+              panel.spacing = unit(0, "mm")
+            )
+          bam.den <- NULL
+          QUIET(
+            plotGG(bam.density.plot, x = 0, paste(bed.track.h*conv, "b", sep=""),
+                   height = bed.track.h*conv, width = 16, params = params) )
+        }
+      }
+      ## Add text labels
+      QUIET(
+        plotText(label = bed.names[i], fontsize = 10*(conv+0.2),
+                 fontcolor = rep(paletteer_d("ggthemes::excel_Ion_Boardroom"), 5)[i],
+                 x = -0.5, y = "0b", just = c("right", "bottom"),params = params) )
+      ## Increment y coord
+      y.coord <- y.coord+(bed.track.h*conv)
+    }
   }
 
   #####------------------------------------------------ CATEGORICAL BED
@@ -430,7 +430,7 @@ plotgardener.shiny.function <- function(bw.file,
     for (i in 1:length(cat.file)){
       if(cat.collapse[i] == TRUE){
         cat.track.h = 0.75
-        } else {
+      } else {
         cat.track.h = 1.5}
       # bed positions
       QUIET(
@@ -493,20 +493,20 @@ plotgardener.shiny.function <- function(bw.file,
   ## Plot Manhattan for GWAS
   if(length(gwas.file) > 0){
     for (i in 1:length(gwas.file)){
-     man.plot <-  QUIET(
-       plotManhattan(
-         data = gwas.file[i], params = params,
-         fill = colorby("p", palette = colorRampPalette(paletteer_c("grDevices::Plasma", 30))),
-         trans = "-log10", sigLine = TRUE, col = "grey", lty = 2,
-         range = c(0, 10), y = "0b", height = 2*conv, just = c("left", "top")) )
-     ## Annotate y-axis
-     QUIET( annoYaxis(plot = man.plot, axisLine = F, fontsize = 8*(conv+0.2)) )
-     ## Plot y-axis label
-     QUIET(
-       plotText(
-         label = "-log10(p)", x = -1, y = "0b", rot = 90,
-         fontsize = 9*(conv+0.2), fontface = "bold", just = c("left, bottom"),
-         params = params) )
+      man.plot <-  QUIET(
+        plotManhattan(
+          data = gwas.file[i], params = params,
+          fill = colorby("p", palette = colorRampPalette(paletteer_c("grDevices::Plasma", 30))),
+          trans = "-log10", sigLine = TRUE, col = "grey", lty = 2,
+          range = c(0, 10), y = "0b", height = 2*conv, just = c("left", "top")) )
+      ## Annotate y-axis
+      QUIET( annoYaxis(plot = man.plot, axisLine = F, fontsize = 8*(conv+0.2)) )
+      ## Plot y-axis label
+      QUIET(
+        plotText(
+          label = "-log10(p)", x = -1, y = "0b", rot = 90,
+          fontsize = 9*(conv+0.2), fontface = "bold", just = c("left, bottom"),
+          params = params) )
       ## Add text labels
       QUIET(
         plotText(
@@ -531,17 +531,17 @@ plotgardener.shiny.function <- function(bw.file,
           label = "Gene", fontsize = 10*(conv+0.2), fontcolor = "black",
           x = -0.5, y = "0b", just = c("right", "bottom"), params = params) )
       y.coord = y.coord + 1.5
-      } else {
-        QUIET(
-         plotTranscripts(y = "3b", height = 3, params = params,
-                         labels = "both") )
-        QUIET(
-          plotText(
-            label = "Transcripts", fontsize = 10*(conv+0.2),
-            fontcolor = "black", x = -0.5, y = "0b",
-            just = c("right", "bottom"), params = params) )
-        y.coord = y.coord + 3
-      }
+    } else {
+      QUIET(
+        plotTranscripts(y = "3b", height = 3, params = params,
+                        labels = "both") )
+      QUIET(
+        plotText(
+          label = "Transcripts", fontsize = 10*(conv+0.2),
+          fontcolor = "black", x = -0.5, y = "0b",
+          just = c("right", "bottom"), params = params) )
+      y.coord = y.coord + 3
+    }
   } else {
     gene.density.plot <- ggplot(filter(genes.hgnc, chromosome_name == chr),
                                 aes(x = start_position)) +

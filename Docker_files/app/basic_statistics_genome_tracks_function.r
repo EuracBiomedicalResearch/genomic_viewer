@@ -14,13 +14,13 @@ basic_statistics_genome_tracks <- function(bed.file, bed.names, chr, Start, End,
   peaks.nr.sel <- c() # For peaks nr in the selected region
   for (i in 1:length(bed.file)){
     bed.tab <- suppressMessages(read_delim(bed.file[i], "\t", col_names = TRUE,
-                          show_col_types = FALSE))
+                                           show_col_types = FALSE))
     peaks.nr <- c(peaks.nr, nrow(bed.tab))
     # For bed files or bedpe files
     if(filetype == "bed" & endsWith(bed.file[i], ".bed") == TRUE){
-    colnames(bed.tab)[1:3] <- c("chr", "start", "end")
-    bed.tab.s <- dplyr::filter(bed.tab, chr == chrom & start >= Start & end <= End)
-    label <- "Peaks nr"
+      colnames(bed.tab)[1:3] <- c("chr", "start", "end")
+      bed.tab.s <- dplyr::filter(bed.tab, chr == chrom & start >= Start & end <= End)
+      label <- "Peaks nr"
     } else if (filetype == "bedpe"){
       colnames(bed.tab)[1:6] <- c("chrA", "startA", "endA", "chrB", "startB", "endB")
       bed.tab.s <- dplyr::filter(bed.tab, chrA == chrom & startA >= Start & endA <= End | chrB == chrom & startB >= Start & endB <= End)
@@ -56,18 +56,18 @@ basic_statistics_genome_tracks <- function(bed.file, bed.names, chr, Start, End,
 
 ########################################## UPSET PLOT for peak intersection
 
-  # Required packages: library(ChIPpeakAnno)
-                     # library(rtracklayer)
-                     # library(spiky)
-                     # library(ggplot2)
-                     # library(ComplexUpset)
+# Required packages: library(ChIPpeakAnno)
+# library(rtracklayer)
+# library(spiky)
+# library(ggplot2)
+# library(ComplexUpset)
 
-      # For this type of plot we use a function that has been implemented in the EpiCompare package (https://rdrr.io/github/neurogenomics/EpiCompare/).
-      # It allows to take multiple GRanges objects (obtained from peaksets generally) and to calculate pekas overlaps and finally generate an upset plot of the intersection.
-      # Generating the upset plot is important because when more than 3-5 groups of peaks are generated, the venn diagram becomes unclear and many times also impossible to represent with the most commonly used packages.
-      # The functions present in the EpiCompare package are well implemented exactly for this aim, however it was not possible to make the package working (too new maybe, published  on Feb. 17, 2025). Thus the functions from the source code where copied here and reused.
+# For this type of plot we use a function that has been implemented in the EpiCompare package (https://rdrr.io/github/neurogenomics/EpiCompare/).
+# It allows to take multiple GRanges objects (obtained from peaksets generally) and to calculate pekas overlaps and finally generate an upset plot of the intersection.
+# Generating the upset plot is important because when more than 3-5 groups of peaks are generated, the venn diagram becomes unclear and many times also impossible to represent with the most commonly used packages.
+# The functions present in the EpiCompare package are well implemented exactly for this aim, however it was not possible to make the package working (too new maybe, published  on Feb. 17, 2025). Thus the functions from the source code where copied here and reused.
 
-      ####### EpiCompare function copied here: BEGIN
+####### EpiCompare function copied here: BEGIN
 
 overlap_upset_plot <- function(peaklist,
                                verbose=TRUE){
@@ -194,7 +194,7 @@ report_time <- function(t1,
            v=verbose)
 }
 
-      #### USAGE
+#### USAGE
 #overlap_upset_plot(peaklist = list(bed.peaks.gr, spiky::convertPairedGRtoGR(bedpe.peaks.gr)), verbose = T)
 # names(peaklist) <- c("name1", "name2")
 
@@ -203,18 +203,18 @@ report_time <- function(t1,
 ######################  HERE IS INSTEAD DEFINED MY OWN FUNCTION TO APPLY EPICOMPARE ON THE DATA LOADED IN THE APP
 peaks_intersection_venn_function <- function(bed.file, bed.names, bedpe.file, bedpe.names, chr, Start, End, genome){
   # Convert BED AND bedpe to GRanges:
-    # BEDPE files are imported as object of class Paires, which is a double GRanges. Therefore to merge it into a single GRanges object a further step is needed with the spiky lib
+  # BEDPE files are imported as object of class Paires, which is a double GRanges. Therefore to merge it into a single GRanges object a further step is needed with the spiky lib
 
   q=GRanges(seqnames=paste("chr", chr, sep=""),
             ranges=IRanges(start = Start, end = End))
 
   if (!is.null(bed.file) & length(bed.file) > 1 | length(bed.file) > 0 & length(bedpe.file) > 0){
-   bed.peaks.list <- list()
-   bed.peaks.list.s <- list()
+    bed.peaks.list <- list()
+    bed.peaks.list.s <- list()
     for (i in 1:length(bed.file)){
       bed.peaks.list[[i]] <- import(bed.file[i], format = "BED", genome = genome, colnames = c("chrom", "start", "end"))
       bed.peaks.list.s[[i]] <- subsetByOverlaps(bed.peaks.list[[i]], q)
-      }
+    }
   } else {
     bed.peaks.list <- list()
     bed.peaks.list.s <- list()
@@ -224,15 +224,15 @@ peaks_intersection_venn_function <- function(bed.file, bed.names, bedpe.file, be
   if (!is.null(bedpe.file) & length(bedpe.file) > 1 | length(bed.file) > 0 & length(bedpe.file) > 0){
     bedpe.peaks.list <- list()
     bedpe.peaks.list.s <- list()
-      for (i in 1:length(bedpe.file)){
-        bedpe.peaks.list[[i]] <- spiky::convertPairedGRtoGR(import(bedpe.file[i], format = "bedpe", genome = genome))
-        bedpe.peaks.list.s[[i]] <- subsetByOverlaps(bedpe.peaks.list[[i]], q)
-      }
+    for (i in 1:length(bedpe.file)){
+      bedpe.peaks.list[[i]] <- spiky::convertPairedGRtoGR(import(bedpe.file[i], format = "bedpe", genome = genome))
+      bedpe.peaks.list.s[[i]] <- subsetByOverlaps(bedpe.peaks.list[[i]], q)
+    }
   } else {
     bedpe.peaks.list <- list()
     bedpe.peaks.list.s <- list()
     bedpe.names <- NULL
-    }
+  }
 
   peaklist <-  c(bed.peaks.list, bedpe.peaks.list)
   names(peaklist) <- c(bed.names, bedpe.names)
@@ -244,10 +244,10 @@ peaks_intersection_venn_function <- function(bed.file, bed.names, bedpe.file, be
   peaklist2 <- Filter(function(x) length(x) > 0, peaklist2) # remove empty sublists
   if (length(peaklist2) > 1){
     ups2 <- overlap_upset_plot(peaklist = unlist(peaklist2), verbose = T)
-   }
+  }
 
   if(length(peaklist) > 1 & length(peaklist2) > 1){
-      ggpubr::ggarrange(ups$plot, ups2$plot, ncol = 2, nrow=1, labels = c("total", "selected"))
+    ggpubr::ggarrange(ups$plot, ups2$plot, ncol = 2, nrow=1, labels = c("total", "selected"))
   } else if(length(peaklist) > 1 & length(peaklist2) <=1){
     ggpubr::ggarrange(ups$plot, ncol = 2, nrow=1, labels = c("total"))
   }
@@ -266,11 +266,11 @@ peaks.annotation.function <- function(bed.file, bed.names, genome){
   }
   anno.plot.list <- list()
   # connector lines coords
-connector_data <- data.frame(
-  x = c(1.45, 2.45, 3.45),
-  xend = c(3.8, 3.8, 3.8),
-  y = c(0.80, 0.90, 1),
-  yend = c(0.80, 0.90, 1)
+  connector_data <- data.frame(
+    x = c(1.45, 2.45, 3.45),
+    xend = c(3.8, 3.8, 3.8),
+    y = c(0.80, 0.90, 1),
+    yend = c(0.80, 0.90, 1)
   )
   # Labels at the end of the connector lines
   label_data <- data.frame(
@@ -284,37 +284,37 @@ connector_data <- data.frame(
   )
   for (i in 1:length(bed.file)){
     con <- read_delim(bed.file[i], delim = "\t", col_names = FALSE,
-                     col_select = c(1:3), show_col_types = FALSE)
+                      col_select = c(1:3), show_col_types = FALSE)
     bed3 <- tempfile("bed3.bed")
     write_delim(con, file = bed3, delim = "\t", col_names = FALSE)
     p <- genomicElementDistribution(import(bed3, format = "BED", genome = genome),
-                                          TxDb = get(paste("TxDb.", org, ".UCSC.", genome, ".knownGene", sep="")),
-                                          labels = list(geneLevel = c(promoter = "Promoter", 
-                                                                     geneDownstream = "Downstream",
-                                                                     geneBody = "Gene body", 
-                                                                     distalIntergenic = "Distal Intergenic"), 
-                                                       ExonIntron = c(exon = "Exon", 
-                                                                      intron = "Intron", 
-                                                                      intergenic = "Intergenic"), 
-                                                       Exons = c(utr5 = "5' UTR",
-                                                                 utr3 = "3' UTR", 
-                                                                 CDS = "CDS", 
-                                                                 otherExon = "Other exon"), 
-                                                       group = c(geneLevel = "Gene Level", 
-                                                                 promoterLevel = "Promoter Level", 
-                                                                 Exons = "Exon level", 
-                                                                 ExonIntron = "Genic/Intergenic")),
-                                         labelColors = c(promoter = "#A5170E", 
-                                                         geneDownstream = "#DC050C", 
-                                                         geneBody = "#EE8026", 
-                                                         distalIntergenic = "#F7CB45", 
-                                                         exon = "#364B9A", 
-                                                         intron = "#4E79C5",
-                                                         intergenic = "#7BAFDE", 
-                                                         utr5 = "#00441B", 
-                                                         utr3 = "#60AB9E", 
-                                                         CDS = "#8CBC68",
-                                                         otherExon = "#CAE0AB")
+                                    TxDb = get(paste("TxDb.", org, ".UCSC.", genome, ".knownGene", sep="")),
+                                    labels = list(geneLevel = c(promoter = "Promoter",
+                                                                geneDownstream = "Downstream",
+                                                                geneBody = "Gene body",
+                                                                distalIntergenic = "Distal Intergenic"),
+                                                  ExonIntron = c(exon = "Exon",
+                                                                 intron = "Intron",
+                                                                 intergenic = "Intergenic"),
+                                                  Exons = c(utr5 = "5' UTR",
+                                                            utr3 = "3' UTR",
+                                                            CDS = "CDS",
+                                                            otherExon = "Other exon"),
+                                                  group = c(geneLevel = "Gene Level",
+                                                            promoterLevel = "Promoter Level",
+                                                            Exons = "Exon level",
+                                                            ExonIntron = "Genic/Intergenic")),
+                                    labelColors = c(promoter = "#A5170E",
+                                                    geneDownstream = "#DC050C",
+                                                    geneBody = "#EE8026",
+                                                    distalIntergenic = "#F7CB45",
+                                                    exon = "#364B9A",
+                                                    intron = "#4E79C5",
+                                                    intergenic = "#7BAFDE",
+                                                    utr5 = "#00441B",
+                                                    utr3 = "#60AB9E",
+                                                    CDS = "#8CBC68",
+                                                    otherExon = "#CAE0AB")
     )
     anno.p <- p$plot
     # Remove original label layer
@@ -345,12 +345,12 @@ connector_data <- data.frame(
         legend.key.size = unit(0.6, "cm"),
         legend.text = element_text(size = 12)
       )
-    
-  anno.plot.list[[i]] <- anno.p
-  unlink(bed3)
-}
 
-ggpubr::ggarrange(plotlist = anno.plot.list, nrow = ceiling(length(anno.plot.list)/2), ncol = 2, labels = bed.names)
+    anno.plot.list[[i]] <- anno.p
+    unlink(bed3)
+  }
+
+  ggpubr::ggarrange(plotlist = anno.plot.list, nrow = ceiling(length(anno.plot.list)/2), ncol = 2, labels = bed.names)
   ## End of function
 }
 
@@ -478,80 +478,80 @@ manhattan.plot.function <- function(gwas.file, Chr, start, end, sign.p, chr.len.
       )
     )
 
-  ## Define starting y coord for zoom panels
-  y.coord.z <- 5 * i
+    ## Define starting y coord for zoom panels
+    y.coord.z <- 5 * i
 
-  ## Loop over every GWAS of input
-  for (i in 1:length(gwas.file)){
-    man.data.t <- read_delim(gwas.file[i], "\t", col_names = TRUE,
-                             show_col_types = FALSE)
+    ## Loop over every GWAS of input
+    for (i in 1:length(gwas.file)){
+      man.data.t <- read_delim(gwas.file[i], "\t", col_names = TRUE,
+                               show_col_types = FALSE)
 
-    ## Define lead SNPs to be plotted wit their name specified
-    leadSNP <- filter(man.data.t, chrom == chr & p < sign.p & pos <= end & pos >= start) %>% dplyr::arrange(p)
+      ## Define lead SNPs to be plotted wit their name specified
+      leadSNP <- filter(man.data.t, chrom == chr & p < sign.p & pos <= end & pos >= start) %>% dplyr::arrange(p)
 
-    ## Create Manhattan plot of the selected chromosome
-    mp2 <- QUIET(
-      plotManhattan(
-        data = man.data.t,
-        fill = colorby("p", palette = colorRampPalette(
-          paletteer_c("grDevices::Plasma", 30))),
-        trans = "-log10",
-        sigVal = sign.p, sigLine = TRUE, sigCol = "#7ecdbb",  col = "grey",
-        lty = 2, range = c(0, 20), y = y.coord.z, default.units = "cm",
-        params = region, label = "zoom"))
+      ## Create Manhattan plot of the selected chromosome
+      mp2 <- QUIET(
+        plotManhattan(
+          data = man.data.t,
+          fill = colorby("p", palette = colorRampPalette(
+            paletteer_c("grDevices::Plasma", 30))),
+          trans = "-log10",
+          sigVal = sign.p, sigLine = TRUE, sigCol = "#7ecdbb",  col = "grey",
+          lty = 2, range = c(0, 20), y = y.coord.z, default.units = "cm",
+          params = region, label = "zoom"))
 
-    ## Annotate significant SNPs
-    if(nrow(leadSNP) > 0 & nrow(leadSNP) <= 10){
+      ## Annotate significant SNPs
+      if(nrow(leadSNP) > 0 & nrow(leadSNP) <= 10){
+        QUIET(
+          plotText(
+            label = leadSNP$snp,
+            x = (12*(leadSNP$pos-start))/(end-start),
+            y = y.coord.z/i - ((y.coord.z/i)/20)* - log10(leadSNP$p) - 0.7,
+            check.overlap = T, repel = T, params = region, rot = 35,
+            fontsize = 8) )
+      } else if (nrow(leadSNP) > 10){
+        QUIET(
+          plotText(
+            label = leadSNP$snp[1:10],
+            x = (12*(leadSNP$pos-start))/(end-start),
+            y = y.coord.z/i - ((y.coord.z/i)/20)* - log10(leadSNP$p) - 0.7 ,
+            check.overlap = T, repel = T, params = region, rot = 35,
+            fontsize = 8) )
+      }
+
+      ## Plot graph title
       QUIET(
         plotText(
-          label = leadSNP$snp,
-          x = (12*(leadSNP$pos-start))/(end-start),
-          y = y.coord.z/i - ((y.coord.z/i)/20)* - log10(leadSNP$p) - 0.7,
-          check.overlap = T, repel = T, params = region, rot = 35,
-          fontsize = 8) )
-    } else if (nrow(leadSNP) > 10){
-      QUIET(
-        plotText(
-          label = leadSNP$snp[1:10],
-          x = (12*(leadSNP$pos-start))/(end-start),
-          y = y.coord.z/i - ((y.coord.z/i)/20)* - log10(leadSNP$p) - 0.7 ,
-          check.overlap = T, repel = T, params = region, rot = 35,
-          fontsize = 8) )
+          label = paste("Zoom-in: ", gwas.names[i], sep=""),
+          x = 6, y = "-6b", fontsize = 8, fontface = "bold", just = "center",
+          params = region) )
+
     }
 
-    ## Plot graph title
+    ### Annotations once for every input dataset
+    ## Annotate genome label
+    QUIET(
+      annoGenomeLabel(plot = mp2, y = "0.5b", fontsize = 8, scale = "Mb",
+                      params = region) )
+
+    ## Annotate y-axis
+    QUIET(
+      annoYaxis(plot = mp2, at = seq(0, 20, by = 10), axisLine = TRUE,
+                fontsize = 8) )
+
+    ## Plot y-axis label
     QUIET(
       plotText(
-        label = paste("Zoom-in: ", gwas.names[i], sep=""),
-        x = 6, y = "-6b", fontsize = 8, fontface = "bold", just = "center",
+        label = "-log10(p-value)", x = -1, y = y.coord.z+2.5, rot = 90,
+        fontsize = 8, fontface = "bold", just = "center",
         params = region) )
-
-  }
-
-  ### Annotations once for every input dataset
-  ## Annotate genome label
-  QUIET(
-    annoGenomeLabel(plot = mp2, y = "0.5b", fontsize = 8, scale = "Mb",
-                    params = region) )
-
-  ## Annotate y-axis
-  QUIET(
-    annoYaxis(plot = mp2, at = seq(0, 20, by = 10), axisLine = TRUE,
-              fontsize = 8) )
-
-  ## Plot y-axis label
-  QUIET(
-    plotText(
-      label = "-log10(p-value)", x = -1, y = y.coord.z+2.5, rot = 90,
-      fontsize = 8, fontface = "bold", just = "center",
-      params = region) )
   }
 }
 
 ################### BARPLOT OF CATEGORIES FOUND IN CATEGORICAL BED:
 
-# This function is used to generate the barplot comparing the relative abundance 
-# of the categories found in the categorical bed file from total genome or the 
+# This function is used to generate the barplot comparing the relative abundance
+# of the categories found in the categorical bed file from total genome or the
 # selected window
 
 # categorical.pie.function(cat.file = cat.file,
@@ -580,22 +580,22 @@ categorical.pie.function <- function(cat.file, cat.names, chr, Start, End){
     vertices.df$perc <- as.data.frame(round(prop.table(table(cat.file.r$category))*100, 0))$Freq
     # Add group to be displayed as bars name
     vertices.df$group <- c("total")
-    
+
     #### For selected region
     # filter the input table based on the selected region
     cat.file.sel <- dplyr::filter(cat.file.r, chr == chrom & start >= Start & end <= End)
     # crate dataframe with hierarchy: cat.name, categories
     if (nrow(cat.file.sel) > 0) {
-    # create datafrane with vertices names and size
-    vertices.sel.df <- as.data.frame(table(cat.file.sel$category))
-    # add the leaf vertex with tot size of the group
-    #vertices.sel.df <- rbind(vertices.sel.df, data.frame(Var1 = cat.names[i], Freq = nrow(cat.file.sel)))
-    # generate column with percentages
-    vertices.sel.df$perc <- as.data.frame(round(prop.table(table(cat.file.sel$category))*100, 0))$Freq
-    # Add group to be displayed as bars name
-    vertices.sel.df$group <- c("selected")
-    # change colnames
-    colnames(vertices.sel.df) <- c("Categories", "Size", "Percentage", "Group")
+      # create datafrane with vertices names and size
+      vertices.sel.df <- as.data.frame(table(cat.file.sel$category))
+      # add the leaf vertex with tot size of the group
+      #vertices.sel.df <- rbind(vertices.sel.df, data.frame(Var1 = cat.names[i], Freq = nrow(cat.file.sel)))
+      # generate column with percentages
+      vertices.sel.df$perc <- as.data.frame(round(prop.table(table(cat.file.sel$category))*100, 0))$Freq
+      # Add group to be displayed as bars name
+      vertices.sel.df$group <- c("selected")
+      # change colnames
+      colnames(vertices.sel.df) <- c("Categories", "Size", "Percentage", "Group")
     } else {
       # Create an empty dataframe with the expected structure
       vertices.sel.df <- data.frame(
@@ -605,55 +605,55 @@ categorical.pie.function <- function(cat.file, cat.names, chr, Start, End){
         Group = character()
       )
     }
-    
-    
+
+
     # change colnames vertices
     colnames(vertices.df) <- c("Categories", "Size", "Percentage", "Group")
 
-    
+
     # Merge in a single df
     gg.vertices.df <- rbind(vertices.df, vertices.sel.df)
     # Create labs for total counts
     totals <- data.frame(Group = unique(gg.vertices.df$Group),
-                        total = c(sum(vertices.df$Size), sum(vertices.sel.df$Size)))
-    
-    p <- ggplot(gg.vertices.df, aes(fill=Categories, y=Percentage, x=Group)) + 
-        geom_bar(position="stack", stat="identity") +
-        scale_fill_viridis(discrete = T) +
-        theme_minimal() +
+                         total = c(sum(vertices.df$Size), sum(vertices.sel.df$Size)))
+
+    p <- ggplot(gg.vertices.df, aes(fill=Categories, y=Percentage, x=Group)) +
+      geom_bar(position="stack", stat="identity") +
+      scale_fill_viridis(discrete = T) +
+      theme_minimal() +
       ggtitle(cat.names[i]) +
-        theme(text = element_text(size = 12),
+      theme(text = element_text(size = 12),
             axis.text.y = element_text(size = 12),
             axis.text.x = element_text(size = 12),
             strip.text.x = element_text(size = 12),
             plot.title = element_text(face = "bold.italic", size = 12)) +
-        geom_label(aes(label=paste0(Percentage, "%\n", Size), color = Categories), position = position_stack(vjust = 0.5), size=4, show.legend = F, lineheight = 0.8) +
-        scale_color_manual(values = setNames(c(rep("white", nlevels(gg.vertices.df$Categories) - 1), "black"), levels(gg.vertices.df$Categories)),
-        guide = "none") +
-        geom_text(data = totals, aes(x = Group, y = 95, label = paste0("100%\n", total)), inherit.aes = FALSE, vjust = -1, size = 3.5, fontface = "bold", angle = -90, lineheight = 0.8) +
-        xlab("") +
-        scale_y_continuous(limits = c(-5, 112), breaks = seq(0, 100, by = 25)) +
-        coord_flip()
-    
+      geom_label(aes(label=paste0(Percentage, "%\n", Size), color = Categories), position = position_stack(vjust = 0.5), size=4, show.legend = F, lineheight = 0.8) +
+      scale_color_manual(values = setNames(c(rep("white", nlevels(gg.vertices.df$Categories) - 1), "black"), levels(gg.vertices.df$Categories)),
+                         guide = "none") +
+      geom_text(data = totals, aes(x = Group, y = 95, label = paste0("100%\n", total)), inherit.aes = FALSE, vjust = -1, size = 3.5, fontface = "bold", angle = -90, lineheight = 0.8) +
+      xlab("") +
+      scale_y_continuous(limits = c(-5, 112), breaks = seq(0, 100, by = 25)) +
+      coord_flip()
+
     # Add plot to list
     plots[[i]] <- p
   }
-    # Define number of rows and columns depending on number of datasets to be plotted
-    n.row =  2
-    n.col = ceiling(length(cat.file)/2)
-    # arrange final plot
-   p.final <- ggpubr::ggarrange(plotlist=plots, nrow = n.row, ncol = n.col)
-   p.final
+  # Define number of rows and columns depending on number of datasets to be plotted
+  n.row =  2
+  n.col = ceiling(length(cat.file)/2)
+  # arrange final plot
+  p.final <- ggpubr::ggarrange(plotlist=plots, nrow = n.row, ncol = n.col)
+  p.final
 }
 
 ################### CIRCOS PLOT FROM BEDPE FILE
 
 # This function is used to generate a circos plot from the 3D contacts stored in the bedpe file. the 7th column of the bedpe file must contain a score value
-  # Used libraries:
-  #library(circlize)
-  #library(readr)
-  #library(dplyr)
-  #library(paletteer)
+# Used libraries:
+#library(circlize)
+#library(readr)
+#library(dplyr)
+#library(paletteer)
 
 # Test function
 
@@ -666,8 +666,8 @@ circos.function <- function(bedpe.file, chromosome, genome, zoom_start, zoom_end
   ##### READING FILES #####
   # read cytoband, common for all bedpe
   if ( genome != "T2T"){
-  cytoband = read.cytoband(species = genome, chromosome.index = chrom)
-  cytoband.bed <- cytoband$df
+    cytoband = read.cytoband(species = genome, chromosome.index = chrom)
+    cytoband.bed <- cytoband$df
   } else {
     cytoband.bed <-  cytoband.ext
     colnames(cytoband.bed) <- c("V1", "V2", "V3", "V4", "V5")
@@ -770,10 +770,10 @@ circos.function <- function(bedpe.file, chromosome, genome, zoom_start, zoom_end
       bg.border=F)
     ## Add gene label annotation
     if (nrow(genes.ann) > 0) {
-    circos.genomicLabels(genes.ann, labels.column=5,  cex=0.4, col=col_text,
-                         line_lwd=0.5, line_col="grey80", side="outside",
-                         connection_height=0.05, labels_height=0.01,
-                         niceFacing = T, track.margin = c(0,0.2))}
+      circos.genomicLabels(genes.ann, labels.column=5,  cex=0.4, col=col_text,
+                           line_lwd=0.5, line_col="grey80", side="outside",
+                           connection_height=0.05, labels_height=0.01,
+                           niceFacing = T, track.margin = c(0,0.2))}
     ## add contact arches of the zoom region
     circos.genomicLink(region1 = bedpe.zoom[, c(1,2,3)],
                        region2= bedpe.zoom[, c(4,5,6)], h = 0.2,
