@@ -96,9 +96,9 @@ A list of tested platforms is given
 #### <span>**Hardware Recommendations**</span>
 
 -   Minimum RAM 4GB
--   Minimum disk space 12GB: 4GB Docker Desktop, 7.5GB Genomic Viewer Docker
-    image, 350MB Genomic Viewer Installer, plus space for user defined data to
-    be loaded during program invocation
+-   Minimum disk space 12GB: 4GB Docker Desktop, 7.5GB Omnium Genomic Viewer 
+    Docker image, 350MB Genomic Viewer Installer, plus space for user defined 
+    data to be loaded during program invocation
 
 </details>
 
@@ -114,8 +114,8 @@ Installation Instructions
 
 <div>
 
-Recommended actions for the user <em>before</em> installing ***Genomic
-Viewer*** and step-by-step instructions on how to get the
+Recommended actions for the user <em>before</em> installing 
+***Omnium Genomic Viewer*** and step-by-step instructions on how to get the
 application running.
 
 For a more detailed description of the recommended ***Omnium Genomic Viewer***
@@ -138,16 +138,16 @@ installation steps refer to [this guide](assets/genomicviewer-installation-detai
 **Installation:**
 
 1. Extract the `windows-x64.zip` installer file.
-2. Start setup by double-clicking on `genomicviewer-gui-installer-1.1.0 Setup` file.
+2. Start setup by double-clicking on `omniumGV-gui-installer-1.1.0 Setup` file.
 3. Follow the installer wizard instructions.
 
 **Uninstallation:**
 
-1. Start `genomicviewer-gui-installer-1.1.0 Setup` file.
+1. Start `omniumGV-gui-installer-1.2.0 Setup` file.
 2. Follow the *"Remove App Data"* instructions to remove app-associated data.
   (*Note: user's own data saved in the data folder are preserved*).
 3. Uninstall application from `Windows Start Menu > Settings > Installed apps`,
-  search for `genomicviewer-gui-installer` then click `⋮ > Uninstall`.
+  search for `omniumGV-gui-installer` then click `⋮ > Uninstall`.
 4. Remove Docker image from `Docker Desktop > Images` by clicking the trash icon.
 
 <br/><br/>
@@ -158,19 +158,19 @@ installation steps refer to [this guide](assets/genomicviewer-installation-detai
 
 -   Install [Docker Desktop for
     macOS](https://docs.docker.com/desktop/setup/install/mac-install/).
--   Download `genomicviewer-run-macos.zip` file for macOS from
+-   Download `omniumGV-run-macos.zip` file for macOS from
     [GitHub](https://github.com/EuracBiomedicalResearch/genomic_viewer/releases).
 
 **Installation:**
 
 1. Extract the downloaded folder with configuration, example data and launcher file.
-2. Enter the extracted `genomicviewer-run-macos` directory.
+2. Enter the extracted `omniumGV-run-macos` directory.
 3. Open a Terminal from there and type `docker compose up`.
 4. Once loading finished `ctrl+click` on `http://localhost:8180`.
 
 **Uninstallation:**
 
-1. Drag the `genomicviewer-run-macos` folder to `Trash`.
+1. Drag the `omniumGV-run-macos` folder to `Trash`.
 2. Remove Docker image from `Docker Desktop > Images` by clicking the trash icon.
 
 <br/><br/>
@@ -179,34 +179,34 @@ installation steps refer to [this guide](assets/genomicviewer-installation-detai
 
 **Prerequisites:**
 
--   Install either [Docker Desktop for
-    Linux](https://docs.docker.com/desktop/setup/install/linux/) or [Docker
-    Engine](https://docs.docker.com/engine/install). 
+-   Install either 
+    [Docker Desktop for Linux](https://docs.docker.com/desktop/setup/install/linux/) or 
+    [Docker Engine](https://docs.docker.com/engine/install). 
     <br> 
-    **Note:** We highly
-    recommend to run ***Omnium Genomic Viewer*** in [rootless mode](https://docs.docker.com/engine/security/rootless/). This requires a
-    one time intervention of a system administrator on that machine and then
-    each user who wants to run ***Omnium Genomic Viewer*** needs to set up the Docker
-    daemon in their own namespace by running 
+    **Note:** We highly recommend to run ***Omnium Genomic Viewer*** in 
+    [rootless mode](https://docs.docker.com/engine/security/rootless/). This 
+    requires a one time intervention of a system administrator on that machine
+    and then each user who wants to run ***Omnium Genomic Viewer*** needs to set
+    up the Docker daemon in their own namespace by running
     <br>
     `dockerd-rootless-setuptool.sh install` 
     <br> 
     once (see rootless mode link above for more details).
--   Download `genomicviewer-gui-installer-x86_64.AppImage` installer file for 
+-   Download `omniumGV-gui-installer-x86_64.AppImage` installer file for 
     Linux from [GitHub](https://github.com/EuracBiomedicalResearch/genomic_viewer/releases).<br>
 
 **Installation:** <br>
 
 1. Be sure the downloaded app image has execution permission:
 
-   - `chmod 755 genomicviewer-gui-installer-x86_64.AppImage`
+   - `chmod 755 omniumGV-gui-installer-x86_64.AppImage`
 
    Start the installer from the self-contained app image
-   `genomicviewer-gui-installer-x86_64.AppImage` by running
+   `omniumGV-gui-installer-x86_64.AppImage` by running
 
-   - `./genomicviewer-gui-installer-x86_64.AppImage` or
+   - `./omniumGV-gui-installer-x86_64.AppImage` or
 
-   - `./genomicviewer-gui-installer-x86_64.AppImage --no-sandbox`
+   - `./omniumGV-gui-installer-x86_64.AppImage --no-sandbox`
 
    based on your Linux setup. Keep this file in case you want to uninstall the
    application at some pointer later.
@@ -215,11 +215,11 @@ installation steps refer to [this guide](assets/genomicviewer-installation-detai
 
 **Uninstallation:**<br>
 
-1. Run the self-contained app image `genomicviewer-gui-installer-x86_64.AppImage`.
+1. Run the self-contained app image `omniumGV-gui-installer-x86_64.AppImage`.
 
 2. Follow the *"Remove App Data"* instructions.
 
-3. Remove `genomicviewer-gui-installer-x86_64.AppImage`.
+3. Remove `omniumGV-gui-installer-x86_64.AppImage`.
 
 4. Remove Docker image from `Docker Desktop > Images` by clicking the trash icon.
 
@@ -230,7 +230,7 @@ installation steps refer to [this guide](assets/genomicviewer-installation-detai
 **Prerequisites:**
 
 - Install Docker Desktop as described in the appropriate section above.
-- Download the `example_data` and `GenomicViewer_config.yml` file from
+- Download the `example_data` and `OmniumGV_tutorial_config.yml` file from
 [Github](GV_installer_electron/assets).
 
 **Setting up installer-free parameters:**
@@ -243,7 +243,7 @@ installation steps refer to [this guide](assets/genomicviewer-installation-detai
 
 3. Click the *Run* button ▶️ and under `Optional settings` enter the following
    parameters:
-   - `Container name`, optional e.g. `GenomicViewer`;
+   - `Container name`, optional e.g. `OmniumGenomicViewer`;
    - `Ports` > `Host port`, leave the first field emty, type `8180` in the
       second field;
    - `Volumes` > `Host path`, click the three dots and select the local folder
@@ -291,41 +291,39 @@ A short hands-on section showing a simple workflow.
 <h4><strong>1. Configuration and loading data</strong></h4>
 
 Data and their annotation are loaded through a configuration file named
-`GenomicViewer_config.yml` which is automatically saved in the `data/` folder
-during ***Omnium Genomic Viewer*** installation in the user selected
+`OmniumGV_tutorial_config.yml` which is automatically saved in the `data/` 
+folder during ***Omnium Genomic Viewer*** installation in the user selected
 location.
 
 A default configuration file is pre-filled and ready to use with information
 related to an example dataset retrieved from public data (accession numbers
 GEO: GSE212908, GSE212910, GAWS catalog: 26831199 and UCSC Table Browser
-Regulatory elements).  ***Note:*** example data are
-provided only for ***chr5*** to reduce disk space.
+Regulatory elements). ***Note:*** example data are provided only for ***chr5***
+to reduce disk space.
 
 For more details on how to fill the <em>Configuration file</em> see the
-[Configuration
-section](assets/genomicviewer-reference-manual.md#configuration). ***Genomic
-Viewer*** determines the data type and label based on the configuration file
-entries.
+[Configuration section](assets/genomicviewer-reference-manual.md#configuration). 
+***Omnium Genomic Viewer*** determines the data type and label based on the 
+configuration file entries.
 
 See [File Formats](assets/genomicviewer-reference-manual.md#file-formats) for
-information on the supported data formats in the [Configuration
-section](assets/genomicviewer-reference-manual.md#configuration). Additional configuration options like track plots
-alternatives, transcript or gene label annotation and chromosome display are
-available from the graphical interface and are thoroughly described in the
-[Features and Usage
-section](assets/genomicviewer-reference-manual.md#features-and-usage). Ensure
-that the data you want to load are saved in the `data/` directory that was
-created upon ***Omnium Genomic Viewer*** installation. Pay attention to load only data
-files with matching reference genome.
+information on the supported data formats in the 
+[Configuration section](assets/genomicviewer-reference-manual.md#configuration). 
+Additional configuration options like track plots alternatives, transcript or
+gene label annotation and chromosome display are available from the graphical
+interface and are thoroughly described in the
+[Features and Usage section](assets/genomicviewer-reference-manual.md#features-and-usage). 
+Ensure that the data you want to load are saved in the `data/` directory that
+was created upon ***Omnium Genomic Viewer*** installation. Pay attention to load
+only data files with matching reference genome.
 
-
-<h4> <strong>2. Launch Genomic Viewer</strong> </h4>
+<h4> <strong>2. Launch Omnium Genomic Viewer</strong> </h4>
 
 Launch ***Omnium Genomic Viewer*** with the desktop icon that was created upon
 installation.
 
-After loading all the required R packages ***Omnium Genomic Viewer*** interface will
-open as a new tab in your default web browser.
+After loading all the required R packages ***Omnium Genomic Viewer*** interface
+will open as a new tab in your default web browser.
 
 <h4> <strong>3. Select a reference genome</strong> </h4>
 
@@ -333,10 +331,11 @@ open as a new tab in your default web browser.
 selected reference genome. It is essential to choose the correct reference
 genome to avoid mislabeling of gene/transcript annotation tracks and
 coordinates. Load only data tracks mapped to the same reference genome, and
-choose the appropriate reference.  When you first launch the ***Genomic
-Viewer*** application, it automatically loads the reference genome specified by 
-the configuration file with example data (hg38). For instructions on changing to 
-another reference genome, refer to <em>Reference Genomes</em> paragraph in the
+choose the appropriate reference.  When you first launch the 
+***Omnium Genomic Viewer*** application, it automatically loads the reference 
+genome specified by the configuration file with example data (hg38). For
+instructions on changing to another reference genome, refer to <em>Reference
+Genomes</em> paragraph in the
 [Features and Usage section](assets/genomicviewer-reference-manual.md#features-and-usage).
 
 <h4> <strong>4. Navigate</strong> </h4>
@@ -367,8 +366,9 @@ section](assets/genomicviewer-reference-manual.md#features-and-usage).
   interpretation.
 
 Further description of each panel is available at the <em>Central Panels</em>
-in the [Features and Usage
-section](assets/genomicviewer-reference-manual.md#features-and-usage) paragraph.
+in the 
+[Features and Usage section](assets/genomicviewer-reference-manual.md#features-and-usage) 
+paragraph.
 
 <h4> <strong>6. Export results and coordinates</strong> </h4>
 
@@ -389,8 +389,8 @@ Usage section](assets/genomicviewer-reference-manual.md#features-and-usage).
 
 Collaborative efforts are supported by ***Omnium Genomic Viewer***. Be sure the
 collaborator has all underlying data files and then simply forward the
-`data/GenomicViewer_config.yml` to your partner to place it on their
-installation's `data/` directory.
+configuration file to your partner to place it on their installation's `data/`
+directory.
 
 Several configuration files can be stored separately to keep track of multiple
 working sessions.
@@ -407,7 +407,8 @@ User Interface Overview
 
 <div>
 
-Brief description of the ***Omnium Genomic Viewer*** graphical interface structure.
+Brief description of the ***Omnium Genomic Viewer*** graphical interface
+structure.
 
 <h4><strong>Main Window</strong></h4>
 
@@ -479,8 +480,8 @@ Tutorial
 </summary>
 
 
-A complete **Tutorial** showing a usage example with the ***Omnium Genomic Viewer***
-built-in test data is described in the
+A complete **Tutorial** showing a usage example with the 
+***Omnium Genomic Viewer*** built-in test data is described in the
 [Tutorial](assets/genomicviewer-reference-manual.md#tutorial) section of the
 reference manual.
 

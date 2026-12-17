@@ -1,12 +1,12 @@
 
-# Genomic Viewer Reference Manual
+# Omnium Genomic Viewer Reference Manual
 <div align="center">
 <img src="GV_scheme.png" width="60%"/>
 </div>
 
-**Version:** 1.1.0
+**Version:** 1.2.0
 
-**Description:** Genomic Viewer is a cross-platform application for visualizing
+**Description:** Omnium Genomic Viewer is a cross-platform application for visualizing
 and analyzing genomic data hosted in a Docker container.
 
 ------------------------------------------------------------------------
@@ -34,11 +34,11 @@ and analyzing genomic data hosted in a Docker container.
 <details open>
 <summary>&nbsp;</summary>
 
-***Genomic Viewer*** uses a *configuration file* to load the genomic datasets to
-be visualized. This is the only required input for starting a session.
-It defines which data are loaded and how they are visualized.
+***Omnium Genomic Viewer*** uses a *configuration file* to load the genomic datasets to
+be visualized. This is the only required input for starting a session. It
+defines which data are loaded and how they are visualized.
 
-During [***Genomic Viewer***
+During [***Omnium Genomic Viewer***
 installation](../README.md#installation)
 a pre-filled example *configuration file*, named `GenomicViewer_config.yml`, is
 saved automatically in a local folder of your choice, together with demo data.
@@ -61,7 +61,7 @@ fields and features are explained in detail in the following sections.
 #   with the same number of entries as listed in X.files. These are the labels
 #   shown in the data tracks. Must be the empty string if X.file is empty.
 
-# Genomic Viewer is always using "default" section.
+# Omnium Genomic Viewer is always using "default" section.
 default:
 
   # Root directory of all data files and subdirectories. The directory has
@@ -105,8 +105,8 @@ default:
   reg.file: "Example_region_table.bed"
   
     # Comments to share with collaborators reproducing this working session
-  notes: "This is the <b>demo dataset</b> provided with Genomic Viewer, it is limited to 
-          data on: \n\n
+  notes: "This is the <b>demo dataset</b> provided with Omnium Genomic Viewer, 
+          it is limited to data on: \n\n
           - <b>chromosome 5</b>; \n
           - of the <b>human reference genome hg38</b>. \n\n
           Have fun using our app! :)"
@@ -115,9 +115,9 @@ default:
 
 ### Configuration file format and structure
 
-The ***Genomic Viewer's*** *configuration file* uses YAML syntax, consisting of
-`key: value` pairs. All the keys present in the example file must be preserved,
-but their order is not relevant. Comments are supported using `#`.
+The ***Omnium Genomic Viewer's*** *configuration file* uses YAML syntax,
+consisting of `key: value` pairs. All the keys present in the example file must
+be preserved, but their order is not relevant. Comments are supported using `#`.
 
 The file is parsed in R using `config::get()`, which internally relies on a YAML
 parser.
@@ -158,10 +158,10 @@ must be `data`, but successive subdirectories can be specified
 (e.g. `"data/experiment_1/replicate_1"`) in order to allow separation of
 visualizations.
 
-2) The `ref.genome` field accept one of the built-in genomes available through 
-***Genomic Viewer***. It must be quoted and specified as one of the following: 
-"hg19", "hg38", "T2T", "mm10" or "mm39". This field only accepts one dingle entry 
-and cannot be empty.
+2) The `ref.genome` field accept one of the built-in genomes available through
+***Omnium Genomic Viewer***. It must be quoted and specified as one of the 
+following: "hg19", "hg38", "T2T", "mm10" or "mm39". This field only accepts one
+dingle entry and cannot be empty.
 
 
 3) The `*.dir` field relative to file type groups accepts:
@@ -205,7 +205,7 @@ data tracks specified by `*.file` and thus define pairs of track name
 ### Error handling
 
 After loading, the configuration is explicitly validated by
-***Genomic Viewer***:
+***Omnium Genomic Viewer***:
 
 - YAML syntax errors are detected at load time;
 
@@ -220,8 +220,9 @@ very beginning, even before libraries are loaded.
 
 ### How files are discovered
 
-If no syntax error is detected in the *configuration file*, ***Genomic Viewer***
-constructs file paths for each file type group as follows:
+If no syntax error is detected in the configuration file,
+***Omnium Genomic Viewer*** constructs file paths for each file type group as 
+follows:
 
 - The base directory is taken from the `data.dir` key and must exist;
 
@@ -243,19 +244,6 @@ too, even though this is not needed (it just means to search for any files in
 the directory given by `data.dir`). Leaving out or commenting out sections is
 not supported and will result in an error during e parsing.
 
-### Multiple sessions
-
-Genomic Viewer always reads a single configuration file named
-`GenomicViewer_config.yml`.
-
-To work with multiple sessions:
-
-- save the *configuration file* you want to store in a safe directory,
-  or change the file name;
-
-- be sure that the desired file from which to search the data is in the
-  application directory before startup.
-
 </details>
 
 ------------------------------------------------------------------------
@@ -263,8 +251,8 @@ To work with multiple sessions:
 ## File Formats
 
 The following section will describe the file formats that can be imported in
-**Genomic viewer**, mentioning if there are specific requirements and for which
-track plot they are useful.
+**Omnium Genomic Viewer**, mentioning if there are specific requirements and for
+which track plot they are useful.
 
 <details open>
 <summary>bigwig</summary>
@@ -294,7 +282,7 @@ portal](https://genome.ucsc.edu/goldenpath/help/bigWig.html).
 [BED files](https://www.ensembl.org/info/website/upload/bed.html) are used to
 store genomic ranges annotations, which can be for instance ChIP-seq or
 ATAC-seq peaks. BED files can contain a variable number of columns with
-mandatory and optional information. For the purposes of ***Genomic Viewer***
+mandatory and optional information. For the purposes of ***Omnium Genomic Viewer***
 only three fields are strictly necessary in this tab-separated file:
 **chromosome name**, **start**, **end**. For example:
 
@@ -321,7 +309,7 @@ navigation tab](#data-subsetting), but are ignored for plotting.
 
 ### Categorical BED
 
-In addition to the standard BED file, ***Genomic Viewer*** also accepts
+In addition to the standard BED file, ***Omnium Genomic Viewer*** also accepts
 categorical BED files which are structured like the standard BED but have an
 additional required column, assigning the corresponding genomic range to a
 user-defined category. In addition, categorical BED columns are named with a
@@ -415,7 +403,7 @@ format. The [GWAS Catalog](https://www.ebi.ac.uk/gwas/) database
 storing this type of data has recently updated and uniformed the structure of
 the deposited summary statistics file format.  These are normally stored as
 gzipped .tsv files since contain huge amount of data.  To generate a
-Manhattan plot with ***Genomic Viewer*** there are four required fields,
+Manhattan plot with ***Omnium Genomic Viewer*** there are four required fields,
 which contain information about **chromosome name**, **position**, **p-value**
 and **SNP id**.  These fields must be tab-separated and named with a header as
 in the example below:
@@ -433,7 +421,7 @@ chr1	205536349	6.0e-01	rs1000312
 Any number of additional fields can be optionally added with no restriction in
 their name. All of the minimal required fields are always available in [GWAS
 Catalog](https://www.ebi.ac.uk/gwas/) summary statistics files. It is however
-recommended to check the columns headers to match the ***Genomic Viewer***
+recommended to check the columns headers to match the ***Omnium Genomic Viewer***
 requirements. If only plots will be generated, in order to save space and
 increase loading speed, we recommend to keep only the four required columns.
 
@@ -465,7 +453,7 @@ tend to be large files.
 ## Features and Usage
 
 In the following section the user will find a detailed description of the main
-functions that are available from ***Genomic Viewer*** interface.
+functions that are available from ***Omnium Genomic Viewer*** interface.
 
 <div>
 <details open>
@@ -473,11 +461,11 @@ functions that are available from ***Genomic Viewer*** interface.
 
 ### Interface organization
 
-The user interface of ***Genomic Viewer*** is split into three main areas: left
-and right sidebar and the central window.
+The user interface of ***Omnium Genomic Viewer*** is split into three main
+areas: left and right sidebar and the central window.
 
 <img src="GV_main_window_sections.png"
-     alt="GV overview of the interface with sections"
+     alt="OGV overview of the interface with sections"
      width="80%">
 
 **Left sidebar**
@@ -534,11 +522,11 @@ ensure that the values you enter in the GUI match the data. The reference
 genome can be selected from a built-in list available form a dropdown menu at
 the top of the left sidebar. The reference genome and all user-supplied data
 files (via the [configuration file](#configuration)) have to match. At
-***Genomic Viewer*** startup the reference genome version that is specified through
-the configuration file is loaded by default, but can be changed at any time from
-the interface drop-down menu.
+***Omnium Genomic Viewer*** startup the reference genome version that is 
+specified through the configuration file is loaded by default, but can be
+changed at any time from the interface drop-down menu.
 
-<img src="GV_ref_genome.png" alt="GV select reference genome menu" width="25%">
+<img src="GV_ref_genome.png" alt="OGV select reference genome menu" width="25%">
 
 Changing the selected working reference genome will affect the list of
 chromosomes in the *Insert coordinates* panel, the chromosome hover plot, the
@@ -546,7 +534,7 @@ list of available gene names and the gene annotation labels in the main plot
 output. When you change reference genome from the menu a message will appear in
 the main windows as a warning.
 
-<img src="GV_ref_change_message.png" alt="GV reference genome message" width="70%">
+<img src="GV_ref_change_message.png" alt="OGV reference genome message" width="70%">
 
 Upon changing the reference genome version from the interface, the genomic 
 coordinates that were selected before are preserved, unless the pre-loaded 
@@ -562,19 +550,19 @@ is reset to chromosome 1.
 
 ### Navigation
 
-***Genomic Viewer*** offers several options to navigate across the genome.
+***Omnium Genomic Viewer*** offers several options to navigate across the genome.
 Their usage is described in the following section.
 
 #### Insert coordinates
 
-One possibility to tell ***Genomic Viewer*** which coordinates you want to plot
-is through the *Insert coordinates* panel.  This panel allows to manually
-insert coordinates to be plotted by selecting the chromosome name from a
-dropdown menu, and entering the start and end coordinates in the numeric entry
+One possibility to tell ***Omnium Genomic Viewer*** which coordinates you want
+to plot is through the *Insert coordinates* panel. This panel allows to
+manually insert coordinates to be plotted by selecting the chromosome name from
+a dropdown menu, and entering the start and end coordinates in the numeric entry
 fields available from the same panel followed by hitting the *Go* button.
 
 <img src="GV_insert_coordinates.png"
-     alt="GV insert coordinates panel for genome navigation"
+     alt="OGV insert coordinates panel for genome navigation"
      width="25%">
 
 #### Load/edit coordinates
@@ -599,7 +587,7 @@ Once the region file is uploaded, the coordinates become available in the
 **Select from menu** dropdown list.
 
 <img src="GV_load_coordinates_menu.png"
-     alt="GV load coordinates allows to choose coordinates from a saved list"
+     alt="OGV load coordinates allows to choose coordinates from a saved list"
      width="30%">
 
 A custom region table list can be created by either generating a new one or by
@@ -612,7 +600,7 @@ to which the coordinates refer is automatically added after the end coordinate
 field. By clicking *Ok* the entry will be added to the list.
 
 <img src="GV_load_coordinates_add.png"
-     alt="GV load coordinates panel for adding new coordinates to list"
+     alt="OGV load coordinates panel for adding new coordinates to list"
      width="35%">
 
 Similarly, if you want to remove a coordinate from the uploaded list, you can
@@ -630,11 +618,11 @@ corresponding to the selected reference genome. The plot will update every time
 the user selects a different reference genome.  The *Choose chromosome* plot is
 an interactive plot supporting mouse hovering. A label with the chromosome id
 of the hovered region will appear below the graph. Upon clicking the
-corresponding coordinates are passed to ***Genomic Viewer*** and the genomic
-plot or desired analysis can be generated by pressing the *Go* button.
+corresponding coordinates are passed to ***Omnium Genomic Viewer*** and the
+genomic plot or desired analysis can be generated by pressing the *Go* button.
 
 <img src="GV_choose_chrom.png"
-alt="GV choose chromosome hover and click plot"
+alt="OGV choose chromosome hover and click plot"
 width="30%">
 
 #### Search by gene
@@ -649,7 +637,7 @@ automatically load its coordinates. Note that changing the reference genome
 after selecting a gene the coordinates will not update automatically, but
 you have to search again for the gene in the menu.
 
-<img src="GV_search_gene.png" alt="GV search by gene function" width="30%">
+<img src="GV_search_gene.png" alt="OGV search by gene function" width="30%">
 
 To trigger the generation of the plot or run an analysis, after choosing the
 gene of interest one must click the *Go* button.
@@ -683,7 +671,7 @@ In addition, the two **arrow buttons** at either sides of the drag and drop bar 
 the possibility to move along the genome by shifting the displayed genomic region 
 by 50% of the currently visible window in the corresponding direction.
 
-<img src="GV_zoom_bar.png" alt="GV navigation through zoom bar" width="80%">
+<img src="GV_zoom_bar.png" alt="OGV navigation through zoom bar" width="80%">
 
 </details>
 </div>
@@ -693,10 +681,10 @@ by 50% of the currently visible window in the corresponding direction.
 
 The main graphical output of the app is the genomic view plot, accessed through
 the *Plot* navigation tab which is shown by default at startup. The plot is
-generated using the track files specified by the user in the [configuration
-file](#configuration). ***Genomic Viewer*** handles the genomic data track's
-formats using specific functions and graphical parameters which are managed
-through custom functions utilizing the
+generated using the track files specified by the user in the 
+[configuration file](#configuration). ***Omnium Genomic Viewer*** handles the 
+genomic data track's formats using specific functions and graphical parameters 
+which are managed through custom functions utilizing the
 [`plotgardener`](https://phanstiellab.github.io/plotgardener/index.html)[[1]](#ref1)
 R package.
 
@@ -712,7 +700,7 @@ sections, we describe each of them in that order.
 ##### HiC 3D contact matrix
 
 Files formatted as [HiC](#HiC) are used to plot HiC and 3D contact matrices.
-***Genomic Viewer*** represents this type of data as triangular matrices.
+***Omnium Genomic Viewer*** represents this type of data as triangular matrices.
 Contact scores reflecting the probability for a contact to occur, as stored in
 the input file, are displayed as a heatmap and scaled to the 1-100 range to
 maximize their visual evaluation. The corresponding scale bar is always reported
@@ -742,7 +730,7 @@ The image below shows some examples of HiC heatmaps plotted at different
 resolutions according to the genomic range.
 
 <img src="GV_hic.png"
-     alt="GV hic tringular matrix at different resolutions"
+     alt="OGV hic tringular matrix at different resolutions"
      width="90%">
 
 ##### BigWig profile and heatmap
@@ -765,7 +753,7 @@ The appropriate plot is chosen in the *Select bigwig plot mode* menu in the
 right sidebar. The plot is recreated automatically afterwards.
 
 <img src="GV_bigwig_mode.png"
-     alt="GV bigwig plot mode dropdown menu"
+     alt="OGV bigwig plot mode dropdown menu"
      width="30%">
 
 Like the 3D contact matrix plots, also the bigWig files can be plotted using a
@@ -793,18 +781,18 @@ same input bigWig file, plotted at different resolutions according to the
 genomic range.
 
 <img src="GV_bigwig.png"
-     alt="GV bigwig profile and heatmap plots at different resolutions"
+     alt="OGV bigwig profile and heatmap plots at different resolutions"
      width="90%">
 
 When multiple bigWig files are loaded and want to be compared, it is good
 practice to keep the y-axis scale constant for all samples. However, different
 sequencing techniques describe different types of data using the bigWig format.
-For these reasons ***Genomic Viewer*** offers the possibility to choose y-axis
-autoscaling by groups. By clicking the *Autoscale settings* button in the right
-sidebar, a pop-up window will appear:
+For these reasons ***Omnium Genomic Viewer*** offers the possibility to choose
+y-axis autoscaling by groups. By clicking the *Autoscale settings* button in the
+right sidebar, a pop-up window will appear:
 
 <img src="GV_autoscale_group.png"
-     alt="GV popup window for bigwig autoscale group"
+     alt="OGV popup window for bigwig autoscale group"
      width="45%">
 
 Groups are created by clicking the *+ Add* button and selecting the
@@ -822,8 +810,8 @@ mode the color/score scalebar is displayed on the right of the plot.
 
 The [BED](#BED) file format is commonly used to store information regarding
 annotation of peaks or genomic regions of interest in datasets from ChIP-seq
-and ATAC-seq experiments. BED files are plotted by ***Genomic Viewer*** using
-the `plotgardener` function
+and ATAC-seq experiments. BED files are plotted by ***Omnium Genomic Viewer***
+using the `plotgardener` function
 [`plotRanges()`](https://phanstiellab.github.io/plotgardener/reference/plotRanges.html).
 
 When multiple BED files are loaded by the user a different color is
@@ -832,30 +820,30 @@ this type of track and binning is normally not necessary. However, when the
 plotted range is larger than 10 Mbp, peaks are displayed as density plots to
 improve readability and reduce image size.
 
-An example of a peak file track in ***Genomic Viewer*** is shown below:
+An example of a peak file track in ***Omnium Genomic Viewer*** is shown below:
 
 <img src="GV_bed.png"
-     alt="GV BED file track for different genomic ranges"
+     alt="OGV BED file track for different genomic ranges"
      width="80%">
 
 ##### BAM files
 
 [BAM](#bam) files store information on individual sequencing reads obtained
-after alignment against a reference genome.  In ***Genomic Viewer*** BAM data
-are plotted using the same function as for BED files, such that the genomic
+after alignment against a reference genome.  In ***Omnium Genomic Viewer*** BAM
+data are plotted using the same function as for BED files, such that the genomic
 range covered by the reads is shown. The two formats are automatically detected
-by ***Genomic Viewer*** and while BED files are plotted in collapsed way, the
-BAM files are expanded to allow the visualization of individual reads. High
+by ***Omnium Genomic Viewer*** and while BED files are plotted in collapsed way,
+the BAM files are expanded to allow the visualization of individual reads. High
 number of reads exceeding plotting space are marked with a `+` sign in the
 upper-right part of the track plot.
 
 An example of aligned reads is shown below:
 
 <img src="GV_bam.png"
-     alt="GV example of aligned reads visualized from bam file"
+     alt="OGV example of aligned reads visualized from bam file"
      width="80%">
 
-BAM files inspection is not among the main purposes of ***Genomic Viewer***.
+BAM files inspection is not among the main purposes of ***Omnium Genomic Viewer***.
 Since BAM files are often very large, data are plotted as default behavior only
 for highly zoomed region as is also the default behavior of the majority of
 genome browsers. For these reasons BAM files are not provided as example
@@ -869,28 +857,28 @@ links**](#references-and-links) section.
 
 [Categorical BED](#categorical-bed) files can be used to mark genomic regions
 that belong to specific categories, which can be annotated with external tools
-or databases, or as user-defined data.  ***Genomic Viewer*** plots
+or databases, or as user-defined data.  ***Omnium Genomic Viewer*** plots
 categorical BED files through the `plotgardener` function
 [`plotRanges()`](https://phanstiellab.github.io/plotgardener/reference/plotRanges.html).
 To every category that is found in the input file a different color is assigned
 and listed in a legend displayed to the right of the corresponding track in the
 plot. By default all categories within the same track are *collapsed* in a single line.
 While this compact representation is convenient, overlapping categories may be
-partially or completely hidden. To address this limitation, ***Genomic Viewer***
+partially or completely hidden. To address this limitation, ***Omnium Genomic Viewer***
 allows users to expand categories through the *Expand categories* menu in the
 right sidebar. In this menu users can select one or more categorical BED file to
 expand. As a result, annotated regions that overlap in the collapsed view are
 displayed on separate lines, making all features clearly visible.
 
 <img src="GV_expand_cat.png"
-     alt="GV drop down menu to expand categories of categorical BED file"
+     alt="OGV drop down menu to expand categories of categorical BED file"
      width="30%">
 
 An example of *collapsed* and *expanded* categorical BED tracks is shown in the
 figure below:
 
 <img src="GV_cat_bed.png" i
-     alt="GV view of categorical BED in collapsed or expanded mode"
+     alt="OGV view of categorical BED in collapsed or expanded mode"
      width="80%">
 
 A `+` character displayed at the top-right of the track indicates that some
@@ -910,13 +898,13 @@ necessary.
 An example of a 3D contact arches track is shown below:
 
 <img src="GV_arches.png"
-     alt="GV examples of 3D contact arches track"
+     alt="OGV examples of 3D contact arches track"
      width="80%">
 
 ##### GWAS Manhattan
 
 [GWAS summary statistics](#gwas) files are the basis for Manhattan plots.  They
-are generated in ***Genomic Viewer*** through the dedicated `plotgardener`
+are generated in ***Omnium Genomic Viewer*** through the dedicated `plotgardener`
 function
 [`plotManhattan()`](https://phanstiellab.github.io/plotgardener/reference/plotManhattan.html).
 In this plot every SNP is represented by a dot colored by p-value.  The input
@@ -926,10 +914,10 @@ significance threshold and is by default set to 10<sup>-8</sup>.
 
 This track cannot be customized.
 
-An example of a Manhattan plot by ***Genomic Viewer*** is shown below:
+An example of a Manhattan plot by ***Omnium Genomic Viewer*** is shown below:
 
 <img src="GV_gwas_track.png"
-     alt="GV examples of Manhattan plot obtained from GWAS data"
+     alt="OGV examples of Manhattan plot obtained from GWAS data"
      width="80%">
 
 </details>
@@ -958,16 +946,16 @@ not vectorial, but is a bitmap for performance reasons.
 In any case it will always be possible to download the image in vectorial
 resolution (SVG format) using the *Save* button.
 
-<img src="GV_static_zoom.png" alt="GV static zoom controllers" width="80%">
+<img src="GV_static_zoom.png" alt="OGV static zoom controllers" width="80%">
 
 
 #### Tracks arrangement
 
-***Genomic Viewer*** is designed to minimize the effort required to generate
-publication-quality figures. To achieve this, the overall plot size is fixed,
-and individual tracks are automatically scaled based on their format and number.
-Users can still adjust essential graphical parameters, but do not need to
-manually manage layout or spacing.
+***Omnium Genomic Viewer*** is designed to minimize the effort required to 
+generate publication-quality figures. To achieve this, the overall plot size is
+fixed, and individual tracks are automatically scaled based on their format and
+number. Users can still adjust essential graphical parameters, but do not need
+to manually manage layout or spacing.
 
 </details>
 </div>
@@ -995,13 +983,13 @@ are shown in green while lagging strand genes are plotted in light blue.
 On the right sidebar it is possible to expand transcripts. So instead of genes,
 the separated transcript isoforms are displayed on multiple lines.
 
-<img src="GV_expand_transcript.png" alt="GV checkbox to expand transcripts"
+<img src="GV_expand_transcript.png" alt="OGV checkbox to expand transcripts"
      width="25%">
 
 The difference is shown here:
 
 <img src="GV_gene_track.png"
-     alt="GV gene track with or without expanded transcripts"
+     alt="OGV gene track with or without expanded transcripts"
      width="80%">
 
 When the genomic range selected for visualization is too wide (> 10 Mbp),
@@ -1009,7 +997,7 @@ individual genes are not plotted but are substituted by a density plot as shown
 below:
 
 <img src="GV_gene_density.png"
-     alt="GV gene track displayed as density plot"
+     alt="OGV gene track displayed as density plot"
      width="80%">
 
 *Note:* The gene density visualization mode disables *Expand transcript*.
@@ -1024,13 +1012,13 @@ ideogram](https://phanstiellab.github.io/plotgardener/reference/plotIdeogram.htm
 is shown at the bottom of the plot area. The plotting range on the chromosome
 is highlighted in red. An example is shown below:
 
-<img src="GV_chr_highlight.png" alt="GV chromosome ideogram with highlight"
+<img src="GV_chr_highlight.png" alt="OGV chromosome ideogram with highlight"
      width="80%">
 
 The chromosome ideogram can be switched off by unchecking the *Chromosome
 Ideogram* checkbox,
 
-<img src="GV_chr_ideogram.png" alt="GV chromosome ideogram checkbox"
+<img src="GV_chr_ideogram.png" alt="OGV chromosome ideogram checkbox"
      width="25%">
 
 </details>
@@ -1042,11 +1030,11 @@ Ideogram* checkbox,
 
 ### Analysis Tools
 
-***Genomic Viewer*** provides supporting functionalities designed to assist
-researchers in analyzing data. They include data filtering and sorting options,
-data-integration charts and basic analytical summaries.  Users can access these
-features via the *Data* and *Stats* navigation tabs located in the main central
-window of the application.
+***Omnium Genomic Viewer*** provides supporting functionalities designed to 
+assist researchers in analyzing data. They include data filtering and sorting
+options, data-integration charts and basic analytical summaries.  Users can
+access these features via the *Data* and *Stats* navigation tabs located in the
+main central window of the application.
 
 #### Data subsetting
 
@@ -1081,7 +1069,7 @@ It follows a brief description of the available charts:
    genomic region. This is useful for looking at the relative abundance of
    peaks/arches features in the selected region compared to the entire genome.
 
-<img src="GV_peak_count.png" alt="GV peak and arches count barplot"
+<img src="GV_peak_count.png" alt="OGV peak and arches count barplot"
      width="60%">
 
 2. ***Peaks and arches overlap***: An upset plot showing the intersection
@@ -1090,7 +1078,7 @@ It follows a brief description of the available charts:
    number of overlapping features and their percentage are reported in the
    plots for the entire genome and for the user selected range.
 
-<img src="GV_upset.png" alt="GV upset plot" width="60%">
+<img src="GV_upset.png" alt="OGV upset plot" width="60%">
 
 3. ***Peaks Annotation***: A piechart showing peak annotations (calculated from
    BED files) across genomic functional regions, produced with the
@@ -1099,7 +1087,7 @@ It follows a brief description of the available charts:
    without subsetting the user-selected genomic range.
 
 <img src="GV_peak_annotation.png"
-     alt="GV annotation of peaks using the ChIPPeakAnno package"
+     alt="OGV annotation of peaks using the ChIPPeakAnno package"
      width="60%">
 
 4. ***Circos plot for 3D contacts***: A circos plot representing a circular
@@ -1111,7 +1099,7 @@ It follows a brief description of the available charts:
    is a more compacted view to evaluate contacts in their genomic context. A
    different color is automatically assigned to each chromosome.
 
-<img src="GV_circos.png" alt="GV circos plot of 3D contact arches" width="60%">
+<img src="GV_circos.png" alt="OGV circos plot of 3D contact arches" width="60%">
 
 5. ***Categorical classification chart***: A [circular
    packing](https://r-graph-gallery.com/circle-packing.html) plot which reports
@@ -1123,7 +1111,7 @@ It follows a brief description of the available charts:
    evaluate different types of classifications in the same plot.  This is
    particularly useful when more than one categorical BED file is provided.
 
-<img src="GV_cat_chart.png" alt="GV categorical classification chart"
+<img src="GV_cat_chart.png" alt="OGV categorical classification chart"
      width="60%">
 
 6. ***Manhattan plot***: A Manhattan plot showing an enlarged view of the
@@ -1135,7 +1123,7 @@ It follows a brief description of the available charts:
    genomic elements, e.g. understanding if the selected region is within or
    close to a hotspot.
 
-<img src="GV_manhattan.png" alt="GV manhattan plot with chromosome view"
+<img src="GV_manhattan.png" alt="OGV manhattan plot with chromosome view"
      width="60%">
 
 Currently, these plots cannot be exported.
@@ -1149,7 +1137,7 @@ Currently, these plots cannot be exported.
 
 ### Run and Export Functionalities
 
-With ***Genomic Viewer*** it is possible to explore multiple datasets and
+With ***Omnium Genomic Viewer*** it is possible to explore multiple datasets and
 export a high quality image of the created visualization.
 
 For all these operations there are three key buttons in the ***Genomic
@@ -1160,7 +1148,7 @@ Viewer*** interface:
   of the left sidebar beside the *Save* button.
 
 <img src="GV_go_save.png"
-     alt="GV Go and Save buttons at the bottom of the lefdt sidebar"
+     alt="OGV Go and Save buttons at the bottom of the lefdt sidebar"
      width="20%">
 
 - *Save* button: once the user is satisfied with the displayed genomic view
@@ -1169,7 +1157,7 @@ Viewer*** interface:
   the formats: SVG, PDF, PNG, or JPG.
 
 <img src="GV_save_window.png"
-     alt="GV save button and popup window with export formats"
+     alt="OGV save button and popup window with export formats"
      width="60%">
 
 - *Data download* buttons: the tables with raw data subset to the user-selected
@@ -1178,7 +1166,7 @@ Viewer*** interface:
   the file in the correct format appending to the file name the corresponding
   coordinates.
 
-<img src="GV_gwas_table_example.png" alt="GV export table with data subset"
+<img src="GV_gwas_table_example.png" alt="OGV export table with data subset"
      width="60%">
 
 </details>
@@ -1200,9 +1188,9 @@ collaborators to inspect and explore loci of interest can strongly improve the
 communication between researchers, spark new ideas and hyptheses in an open
 discussion round.
 
-***Genomic Viewer*** is designed to support a secure, stable and easy transfer of
-working session configuration and datasets. To reproduce a ***Genomic Viewer***
-session, collaborators need to have access to the
+***Omnium Genomic Viewer*** is designed to support a secure, stable and easy 
+transfer of working session configuration and datasets. To reproduce a 
+***Omnium Genomic Viewer*** session, collaborators need to have access to the
 [configuration file](#configuration) and the data it refers to.
 
 ### Sharing session configurations
@@ -1218,10 +1206,10 @@ a session only requires distributing
 
 - any user-defined region table containing custom coordinates corresponding to
   regions of interest for the collaborators. This table is generated on request
-  by ***Genomic Viewer*** and is then saved to a file.
+  by ***Omnium Genomic Viewer*** and is then saved to a file.
 
-With these two files a collaborator then runs ***Genomic Viewer*** and obtains
-the same visualization as the originator. From this point on, further
+With these two files a collaborator then runs ***Omnium Genomic Viewer*** and
+obtains the same visualization as the originator. From this point on, further
 explorations of the dataset can be started.
 
 
@@ -1237,32 +1225,33 @@ share data to discuss new hyptheses and/or are in the process of writing up a
 manuscript for publication.
 
 Generally, we recommend to generate zip archives or tarballs with the track data
-directly from the folder used by ***Genomic Viewer***, avoiding problems when
-setting up the data directory on the collaborator's side. Zip archives can be
-protected by passwords, tarballs can be encrypted with GnuPG using symmetric
+directly from the folder used by ***Omnium Genomic Viewer***, avoiding problems
+when setting up the data directory on the collaborator's side. Zip archives can
+be protected by passwords, tarballs can be encrypted with GnuPG using symmetric
 cyphers. The data transmitter (together with the data maintainer) chooses the
 proper method depending on the desired level of security. The archive is then
 shared with partners using a file sharing service of their choice.
 
-To reproduce a ***Genomic Viewer*** session, the shared data must be placed in a
-directory structure that matches the organization specified in the
+To reproduce a ***Omnium Genomic Viewer*** session, the shared data must be
+placed in a directory structure that matches the organization specified in the
 [configuration file](#configuration). This has already been guaranteed if the
 files were archived as described above. The shared data directory can be placed
 in any location on the recipient's computer, provided that it is made accessible
-to ***Genomic Viewer***.  This allows easy session reproducibility, especially
-since the paths specified in the configuration file are relative rather than
-absolute and can therefore be put anywhere in the recipient's file system.
+to ***Omnium Genomic Viewer***.  This allows easy session reproducibility,
+especially since the paths specified in the configuration file are relative
+rather than absolute and can therefore be put anywhere in the recipient's file
+system.
 
-More precisely, the startup script runs docker with the ***Genomic Viewer***
-image and supplies a single data path that is then mapped to `/data` inside the
-container (via `docker` command line option `-v`). By convention, the startup
-script assumes that on the host side, this data path is called `data` and is
-located in the same directory as the startup script itself. Therefore, we have
-two perspectives, one from the host and one from ***Genomic Viewer*** when run
-as a docker container (here on Linux):
+More precisely, the startup script runs docker with the 
+***Omnium Genomic Viewer*** image and supplies a single data path that is then 
+mapped to `/data` inside the container (via `docker` command line option `-v`).
+By convention, the startup script assumes that on the host side, this data path
+is called `data` and is located in the same directory as the startup script
+itself. Therefore, we have two perspectives, one from the host and one from
+***Omnium Genomic Viewer*** when run as a docker container (here on Linux):
 
 ```
-    Host                                     Genomic Viewer
+    Host                                     Omnium Genomic Viewer
     ====                                     ==============
 
     (any directory on the host)              / (the container's root directory)
@@ -1277,21 +1266,21 @@ as a docker container (here on Linux):
 ```
 
 When data are stored in a different directory than the one chosen upon
-***Genomic Viewer*** installation, alternatives are as follows:
+***Omnium Genomic Viewer*** installation, alternatives are as follows:
 
-- Copy the ***Genomic Viewer*** startup script (`GenomicViewer_win.bat` for
-  Windows, `GenomicViewer_linux.sh` for Linux, `docker-compose.yml` for OSX)
+- Copy the ***Omnium Genomic Viewer*** startup script (`GenomicViewer_win.bat` 
+  for Windows, `GenomicViewer_linux.sh` for Linux, `docker-compose.yml` for OSX)
   to an empty directory and create directory `data` in it. Move the data files
   and `GenomicViewer_config.yml` to `data` and run the startup script. When 
   using the zip/tarball method from above, check if `data` is already a folder
   in the archive and if so, unzip such that the directory hierarchy shown above 
   is met.
 
-- Run ***Genomic Viewer*** directly form Docker following the [Cross-platform
-  Installer-free](../README.md#cross-platform-installer-free)
+- Run ***Omnium Genomic Viewer*** directly form Docker following the 
+  [Cross-platform Installer-free](../README.md#cross-platform-installer-free)
   instructions. From here you can directly specify the directory with the data
-  from any position on your computer and allow ***Genomic Viewer*** to access
-  it.
+  from any position on your computer and allow ***Omnium Genomic Viewer*** to 
+  access it.
 
 </details>
 </div>
@@ -1304,7 +1293,7 @@ When data are stored in a different directory than the one chosen upon
 <details open>
 <summary>&nbsp;</summary>
 
-This section contains a tutorial explaining how to use ***Genomic Viewer***
+This section contains a tutorial explaining how to use ***Omnium Genomic Viewer***
 through a practical example with real data.
 
 In this tutorial you will learn how to:
@@ -1318,21 +1307,21 @@ In this tutorial you will learn how to:
 
 ### Loading usage example data
 
-The first step to run a ***Genomic Viewer*** session is to set up the
+The first step to run a ***Omnium Genomic Viewer*** session is to set up the
 [*configuration file*](#configuration). This is used to specify which files to
-upload. The data used in this tutorial are made available during [***Genomic
-Viewer*** installation](../README.md#cross-platform-installer-free) together with a ready-to-use
-configuration file. In this example we are analyzing publicly available data
-from the *Human Kidney cortex* and *Chronic Kidney Disease (CKD)* publications.
+upload. The data used in this tutorial are made available during 
+[***Omnium Genomic Viewer*** installation](../README.md#cross-platform-installer-free) 
+together with a ready-to-use configuration file. In this example we are
+analyzing publicly available data from the *Human Kidney cortex* and *Chronic
+Kidney Disease (CKD)* publications.
 
-*Note:* The dataset is limited to
-chromosome 5 to keep the installation lean. The whole datasets are specified in
-[References and Links](#references-and-links) and can be downloaded from there,
-placed in the `./data` folder and visualized after updating the configuration
-file with the correct file paths and labels.
+*Note:* The dataset is limited to chromosome 5 to keep the installation lean. 
+The whole datasets are specified in [References and Links](#references-and-links) 
+and can be downloaded from there, placed in the `./data` folder and visualized
+after updating the configuration file with the correct file paths and labels.
 
 <img src="GV_configuration_example.png"
-     alt="GV configuration file and data"
+     alt="OGV configuration file and data"
      width="80%">
 
 ### Biological question
@@ -1349,29 +1338,29 @@ for additional analytic or experimental validations.
 
 ### Genome selection, navigation and plot inspection
 
-When ***Genomic Viewer*** is started it loads by default the reference genome 
+When ***Omnium Genomic Viewer*** is started it loads by default the reference genome 
 that is specified in the configuration file. In the example data this corresponds 
 to the human reference genome hg38 (GRCh38). Therefore, it is not necessary to 
 change this option from the drop-down menu.
 
-<img src="GV_ref_genome.png" alt="GV reference genome selection" width="20%">
+<img src="GV_ref_genome.png" alt="OGV reference genome selection" width="20%">
 
 The example dataset contains the full chromosome 5, so we can visualize it by
 clicking on the respective chromosome in the *Choose chromosome* interactive
 graphics in the upper right sidebar.
 
-<img src="GV_choose_chrom.png" alt="GV interactive chromosome hover plot"
+<img src="GV_choose_chrom.png" alt="OGV interactive chromosome hover plot"
      width="25%">
 
 Clicking on chromosome 5 passes the coordinates to the *Load/edit coordinates* panel
 on the left sidebar. Make sure that the *Plot* navigation tab is selected in the
 main central window. Next, click the *Go* button to generate the genomic plot.
 
-<img src="GV_navigation_tabs.png" alt="GV navigation tabs Plot selected"
+<img src="GV_navigation_tabs.png" alt="OGV navigation tabs Plot selected"
      width="20%">
 
 <img src="GV_chr5_overview.png"
-     alt="GV overview of chromosome 5 example genomic tracks"
+     alt="OGV overview of chromosome 5 example genomic tracks"
      width="80%"><br>**Figure 4.1:** *Chromosome 5 overview.*
 
 In the Manhattan plot, we notice a pileup of significant SNPs close to the right
@@ -1384,7 +1373,7 @@ the first entry in the list, the corresponding coordinates (relative to the gene
 automatically update.
 
 <img src="GV_region_table_example.png"
-     alt="GV coordinates selection from custom list"
+     alt="OGV coordinates selection from custom list"
      width="25%">
 
 Again, make sure that the *Plot* navigation tab is selected in the main central
@@ -1395,7 +1384,7 @@ interest list by pressing the *Add* button. See
 [Load/edit coordinates](#loadedit-coordinates) for details.
 
 <img src="GV_chr5_zoom.png"
-     alt="GV zoom of chromosome 5 example genomic tracks"
+     alt="OGV zoom of chromosome 5 example genomic tracks"
      width="80%"><br>**Figure 4.2:** *Zoom-in of SLC34A1 gene locus.*
 
 In the enlarged visualization focusing on *SLC34A1*, we note the presence of
@@ -1407,12 +1396,12 @@ act in place of a typical promoters for a specific isoform initiating
 transcription itself or influencing splicing (Maqbool et al. 2020)[[2]](#ref2).
 Despite not being a sufficient validation, if this is true for *SLC34A1* gene
 we expect that the enhancer overlaps with the TSS of a shorter isoform.
-With ***Genomic Viewer*** we can inspect transcript isoforms by checking the
-*Expand transcripts* box in the right sidebar, which will automatically trigger
-the visualization of all isoforms.
+With ***Omnium Genomic Viewer*** we can inspect transcript isoforms by checking
+the *Expand transcripts* box in the right sidebar, which will automatically 
+trigger the visualization of all isoforms.
 
 <img src="GV_tutorial_SLC34A1_exptransc.png"
-     alt="GV expanded isoforms for SLC34A1 gene"
+     alt="OGV expanded isoforms for SLC34A1 gene"
      width="80%"><br>**Figure 4.3:** *Expanded transcript isoforms in SLC34A1 locus.*
 
 As we can see from the resulting plot, the hypothesis of this enhancer to work
@@ -1430,7 +1419,7 @@ for you the coordinates for a quick access. To select them, click the second ent
 in the *Load/edit coordinates* drop down menu.
 
 <img src="GV_tutorial_SLC34A1_TAD.png"
-     alt="GV flanking region with TADs of SLC34A1 locus"
+     alt="OGV flanking region with TADs of SLC34A1 locus"
      width="80%"><br>**Figure 4.4:**
      *TADs and sub-TADs associated to the SLC34A1 locus.*
 
@@ -1440,11 +1429,11 @@ within the same topologically associated domain (TAD) and between different
 sub-TADs (red triangles in HiC heatmap). This observation suggests that more genes
 within the TAD might be regulated by this enhancer under analysis (black arrow).
 
-Together, the observations retrieved through the use of ***Genomic Viewer***
+Together, the observations retrieved through the use of ***Omnium Genomic Viewer***
 suggest that the identified SNPs, by affecting a regulatory element,
 could potentially cause alterations in multiple genes inside the locus besides
 *SLC34A1*. Further testing of this hypothesis is outside the aim of the present
-tutorial but serve as an example of how ***Genomic Viewer*** can support the user
+tutorial but serve as an example of how ***Omnium Genomic Viewer*** can support the user
 in hypothesis formulation and experimental design.
 
 
@@ -1456,17 +1445,17 @@ different file formats to save the image: SVG, PDF, PNG and JPG. See *Export
 Functionalities* in the [Features and Usage](#features-and-usage) section.
 
 <img src="GV_save_window.png"
-     alt="GV save button and popup window with export formats"
+     alt="OGV save button and popup window with export formats"
      width="60%">
 
 ### Export raw data subsets
 
-In addition to plotting genomic tracks, ***Genomic Viewer*** offers the
+In addition to plotting genomic tracks, ***Omnium Genomic Viewer*** offers the
 possibility to investigate the input data more deeply. This is done in the
 *Data* tab of the central window.
 
 <img src="GV_navigation_tabs_data.png"
-     alt="GV navigation tabs Data selected"
+     alt="OGV navigation tabs Data selected"
      width="20%">
 
 From here you can export the raw data, limited to the region that you selected
@@ -1483,7 +1472,7 @@ useful to:
 The tables can be inspected in the application interface preview or downloaded
 from the *Download* button below each table.
 
-<img src="GV_gwas_table_example.png" alt="GV export table with data subset"
+<img src="GV_gwas_table_example.png" alt="OGV export table with data subset"
      width="60%">
 
 For example, we can see that the 4 SNPs above the significance threshold have the
@@ -1501,17 +1490,17 @@ elements allows to gather details on the corresponding sequence, investigate the
 presence of transcription factor binding motifs or design PCR primers or gRNAs
 for experimental testing.
 
-Deepening these aspects is out of the aim of this tutorial, but provides an example
-on how to exploit ***Genomic Viewer***-derived information for further biological
-exploration.
+Deepening these aspects is out of the aim of this tutorial, but provides an
+example on how to exploit ***Omnium Genomic Viewer***-derived information for
+further biological exploration.
 
 
 ### Evaluation of data (Stats tab)
 
-***Genomic Viewer*** also offers some dataset-specific plots accessible from the
-*Stats* tab.
+***Omnium Genomic Viewer*** also offers some dataset-specific plots accessible 
+from the *Stats* tab.
 
-<img src="GV_navigation_tabs_stats.png" alt="GV navigation tabs Stats selected"
+<img src="GV_navigation_tabs_stats.png" alt="OGV navigation tabs Stats selected"
      width="20%">
 
 Each of these plot can be generated by clicking the *Run* button in the
@@ -1544,16 +1533,16 @@ biological question:
 
 
 <img src="GV_stats_example.png"
-     alt="GV example of stats plot relative to kidney data"
+     alt="OGV example of stats plot relative to kidney data"
      width="80%">
 
 
 ### Biological interpretation
 
-***Genomic Viewer*** combines interactive visual inspection of genomic data with
-basic analytical features. By enabling comparison across datasets and
-conditions, the tool helps to identify patterns, trends, and regions of
-interest facilitating biological interpretation and hypothesis building.
+***Omnium Genomic Viewer*** combines interactive visual inspection of genomic 
+data with basic analytical features. By enabling comparison across datasets and
+conditions, the tool helps to identify patterns, trends, and regions of interest
+facilitating biological interpretation and hypothesis building.
 
 In this example we investigated public data from the human kidney cortex and
 from patients with CKD to identify single nucleotide variants that may impact
@@ -1594,8 +1583,8 @@ affected by the SNPs or healthy. Unfortunately we do not have access to these da
 
 ### Sharing the working session with collaborators
 
-***Genomic Viewer*** supports session sharing, which has already been utilized
-when installing the software on your computer.
+***Omnium Genomic Viewer*** supports session sharing, which has already been 
+utilized when installing the software on your computer.
 
 Let's assume there has been found another region that is of interest. It's 
 located on chromosome 5, between 37Mbp and 43Mbp, there is a small GWAS 
@@ -1616,15 +1605,15 @@ mechanism is quite useful.)
 In a slightly advanced use case, let's assume the file 
 `User_Defined_RegionTable.bed` has been renamed to a more meaningful file name, 
 `slc34a1-dab2-roi.bed`, which has been placed in the `data` folder used
-by ***Genomic Viewer***. The region of interest entry in the config file 
+by ***Omnium Genomic Viewer***. The region of interest entry in the config file 
 `GenomicViewer_config.yml`, `reg.file` is now given by
 
 ```
   reg.file: "slc34a1-dab2-roi.bed"
 ```
 
-and when running ***Genomic Viewer***, we see entry `DAB2-roi` as the third
-entry in the *Load/edit coordinated* box dropdown menu *Select from menu*. 
+and when running ***Omnium Genomic Viewer***, we see entry `DAB2-roi` as the
+third entry in the *Load/edit coordinated* box dropdown menu *Select from menu*.
 Choosing this updates the coordinates in the *Insert coordinates* box and
 pressing the *Go* button will produce a visualization as it was when the menu
 entry has been saved.
@@ -1639,7 +1628,7 @@ follows (does not include `slc34a1-dab2-roi.bed`):
 data
 |
 │   Example_region_table.bed
-│   GenomicViewer_config.yml
+│   OmniumGV_tutorial_config.yml
 │   regulatory_elements_hg38_chr5.bed
 │
 ├───GSE212908_ATAC_peaks
@@ -1650,7 +1639,7 @@ data
 │       GSM6560956_cortex_15_treat_pileup_chr5.bw
 │
 ├───GSE212910_RAW_HiC
-│       GSM7749626_Cortex_partitioned_donor5_DM_chr5_50000.ginteractions.tsv.short.sorted.hic
+│       GSM7749626_Cortex_partitioned_donor5_DM_chr5_25000.ginteractions.tsv.short.sorted.hic
 │
 ├───GSE212910_RAW_HiC_bedpe
 │       GSM6560960_mustache_0.1_0.2_out.diffloops_in_cortex_2_chr5.bedpe
@@ -1677,24 +1666,25 @@ point for downstream analytical or experimental validation.
 <details open>
 <summary>&nbsp;</summary>
 
-While ***Genomic Viewer*** enables integrated visual exploration of heterogeneous
-genomic datasets, several limitations should be considered, both in terms of
-biological interpretation and technical functionality. First, the analyses
-supported by the application are inherently exploratory: spatial proximity
-between SNPs, regulatory elements, and genes does not establish causality, and
-the tool does not perform statistical fine-mapping, variant effect prediction,
-or causal inference. Regulatory interactions inferred from HiC data are further
-constrained by resolution, normalization choices, and dataset specificity, and
-may not capture condition- or disease-specific chromatin states.
+While ***Omnium Genomic Viewer*** enables integrated visual exploration of
+heterogeneous genomic datasets, several limitations should be considered, both
+in terms of biological interpretation and technical functionality. First, the
+analyses supported by the application are inherently exploratory: spatial
+proximity between SNPs, regulatory elements, and genes does not establish
+causality, and the tool does not perform statistical fine-mapping, variant
+effect prediction, or causal inference. Regulatory interactions inferred from
+HiC data are further constrained by resolution, normalization choices, and
+dataset specificity, and may not capture condition- or disease-specific
+chromatin states.
 
-From a technical perspective, Genomic Viewer is primarily designed for
-visualization and local data inspection rather than large-scale or fully
+From a technical perspective, ***Omnium Genomic Viewer*** is primarily designed
+for visualization and local data inspection rather than large-scale or fully
 customizable analyses. The application does not modify, preprocess, or normalize
 input files, and assumes that all datasets are already harmonized with respect
 to genome build, coordinate system, and formatting. Interactive actions are
-restricted to predefined navigation, filtering, and export options; users
-cannot directly edit tracks, dynamically change file assignments, or execute
-custom computations within the interface.
+restricted to predefined navigation, filtering, and export options; users cannot
+directly edit tracks, dynamically change file assignments, or execute custom
+computations within the interface.
 
 In addition, graphical customization is intentionally limited. Some visual
 parameters —such as color assignment for tracks— are automatically determined by
@@ -1707,12 +1697,12 @@ the computer rendering performance and input file size, which may limit the
 number of tracks or the genomic window that can be explored smoothly in a single
 session.
 
-Finally, ***Genomic Viewer*** currently supports a restricted set of reference
+Finally, ***Omnium Genomic Viewer*** currently supports a restricted set of reference
 genomes, with built-in annotations available for several versions of human and
 mouse only. While the underlying design allows extension to additional organisms,
 such support is not yet implemented in the current release.
 
-Despite these limitations, ***Genomic Viewer*** is intended as a
+Despite these limitations, ***Omnium Genomic Viewer*** is intended as a
 hypothesis-generation platform that helps users prioritize loci, variants, and
 regulatory elements, or identifying differential coverage sites, providing a
 structured starting point for downstream computational analyses or targeted

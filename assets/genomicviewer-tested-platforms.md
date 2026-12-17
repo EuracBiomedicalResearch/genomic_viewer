@@ -2,7 +2,7 @@
 # Tested platforms and software versions
 
 The table below reports all the operating systems (OS) and coupled Docker version
-that were tested for compatibility with ***Genomic Viewer***.
+that were tested for compatibility with ***Omnium Genomic Viewer***.
 
 
 Last update: 03/08/2026

@@ -1,12 +1,12 @@
 
-# Genomic Viewer Installation Guide
+# Omnium Genomic Viewer Installation Guide
 
 <img src="GV_docker_logo.png" width="150"/>
 
-**Version:** 1.1.0
+**Version:** 1.2.0
 
-**Description:** Genomic Viewer is a cross-platform application for visualizing
-and analyzing genomic data hosted in a Docker container.
+**Description:** Omnium Genomic Viewer is a cross-platform application for 
+visualizing and analyzing genomic data hosted in a Docker container.
 
 ------------------------------------------------------------------------
 
@@ -23,7 +23,7 @@ and analyzing genomic data hosted in a Docker container.
 
 ------------------------------------------------------------------------
 
-This is a guide with step-by-step instructions to install ***Genomic Viewer***.
+This is a guide with step-by-step instructions to install ***Omnium Genomic Viewer***.
 If you encounter any problem, please report it by creating a
 [GitHub issue](https://github.com/EuracBiomedicalResearch/genomic_viewer/issues)
 or contacting us [directly](mailto:sara.lago@eurac.edu).
@@ -35,17 +35,17 @@ or contacting us [directly](mailto:sara.lago@eurac.edu).
 
 
 1. Ensure you meet all the [prerequisites](../README.md#installation) for
-   ***Genomic Viewer*** installation. Here is a checklist:
+   ***Omnium Genomic Viewer*** installation. Here is a checklist:
 
   - Docker is installed. ✅
   - WSL2 is enabled. ✅
-  - You have downloaded the latest ***Genomic Viewer*** release for your
+  - You have downloaded the latest ***Omnium Genomic Viewer*** release for your
     operating system (see below). ✅
 
-2. Download ***Genomic Viewer*** installer from GitHub:
+2. Download ***Omnium Genomic Viewer*** installer from GitHub:
 
   i) Go to the [releases](https://github.com/EuracBiomedicalResearch/genomic_viewer/releases)
-     page of the ***Genomic Viewer*** GitHub repository.
+     page of the ***Omnium Genomic Viewer*** GitHub repository.
 
 <img src="GV_github_release.png" width="80%"/>
 
@@ -60,7 +60,7 @@ or contacting us [directly](mailto:sara.lago@eurac.edu).
 
   i) Once download has completed, unzip the file by `[right-click] > Extract all`.
      Go to `windows-x64` and double click on
-     `genomicviewer-gui-installer-1.1.0 Setup` to start the installation wizard.
+     `omniumGV-gui-installer-1.2.0 Setup.exe` to start the installation wizard.
      If the installer does not start, right-click it and select `Run as administrator`.
      
 <img src="GV_installer_win_admin.png" width="60%"/>
@@ -72,7 +72,7 @@ or contacting us [directly](mailto:sara.lago@eurac.edu).
 
   iii) After a while (it pulls the Docker image first), the installer will open
        a file selection box. This will save the startup script for
-       ***Genomic Viewer*** and the chosen directory will also determine the
+       ***Omnium Genomic Viewer*** and the chosen directory will also determine the
        location of the accompanying data and the config file. Either choose an
        existing directory or create a new one.
 
@@ -82,7 +82,7 @@ or contacting us [directly](mailto:sara.lago@eurac.edu).
 
 <img src="GV_install_finish.png" width="60%"/>
 
-  v) ***Genomic Viewer*** is now ready to be started by double-clicking on the
+  v) ***Omnium Genomic Viewer*** is now ready to be started by double-clicking on the
       desktop icon.
 
   vi) Keep the installer file in case you want to remove the software later.
@@ -96,20 +96,20 @@ or contacting us [directly](mailto:sara.lago@eurac.edu).
 
 
 1. Ensure you meet all the [prerequisites](../README.md#installation) for
-   ***Genomic Viewer*** installation. Here is a checklist:
+   ***Omnium Genomic Viewer*** installation. Here is a checklist:
 
   - Docker is installed. ✅
 
   - [Rootless mode](https://docs.docker.com/engine/security/rootless/) has been
     enabled by a sysadmin. ✅
     
-  - You have downloaded the latest ***Genomic Viewer*** release for Linux
+  - You have downloaded the latest ***Omnium Genomic Viewer*** release for Linux
     (see below). ✅
 
 2. Set up the Docker daemon such that it runs in your own namespace. This step
    is required only once, so if in the future you upgrade to a newer version of
-   ***Genomic Viewer***, this step can be skipped. But for a first time ever
-   installation, run
+   ***Omnium Genomic Viewer***, this step can be skipped. But for a first time 
+   ever installation, run
    
    `dockerd-rootless-setuptool.sh install`
    
@@ -121,15 +121,15 @@ or contacting us [directly](mailto:sara.lago@eurac.edu).
    More details are given on Docker's 
    [rootless mode](https://docs.docker.com/engine/security/rootless/) page. 
 
-3. Download ***Genomic Viewer*** installer from GitHub:
+3. Download ***Omnium Genomic Viewer*** installer from GitHub:
 
   i) Go to the [releases](https://github.com/EuracBiomedicalResearch/genomic_viewer/releases)
-     page of the ***Genomic Viewer*** GitHub repository.
+     page of the ***Omnium Genomic Viewer*** GitHub repository.
 
 <img src="GV_github_release.png" width="80%"/>
 
 
-  ii) Under `Assets` download file `genomicviewer-gui-installer-x86_64.AppImage`.
+  ii) Under `Assets` download file `omniumGV-gui-installer-x86_64.AppImage`.
 
 <img src="GV_installer_down_linux.png" width="80%"/> 
 
@@ -139,7 +139,7 @@ or contacting us [directly](mailto:sara.lago@eurac.edu).
   i) Start installer. Be sure the app image is executable (`chmod 755` command) 
      and run the installer with 
      
-     ./genomicviewer-gui-installer-x86_64.AppImage
+     ./omniumGV-gui-installer-x86_64.AppImage
 
   ii. Select `Start Installation` from the installation wizard and inspect the 
       log messages for any installation issue or required action.
@@ -148,9 +148,9 @@ or contacting us [directly](mailto:sara.lago@eurac.edu).
 
   iii) After a while (it pulls the Docker image first), the installer will open
        a file selection box. This will save the startup script for
-       ***Genomic Viewer*** and the chosen directory will also determine the
-       location of the accompanying data and the config file. Either choose an
-       existing directory or create a new one.
+       ***Omnium Genomic Viewer*** and the chosen directory will also determine 
+       the location of the accompanying data and the config file. Either choose
+       an existing directory or create a new one.
 
 <img src="GV_install_location_linux.png" width="80%"/>
 
@@ -158,11 +158,11 @@ or contacting us [directly](mailto:sara.lago@eurac.edu).
 
 <img src="GV_install_finish_linux.png" width="60%"/>
 
-  v) ***Genomic Viewer*** is now ready to be started by double-clicking on the
-     desktop icon. Gnome users are aware that Gnome does not offer icons on
-     the desktop. The program can be started by running the script
+  v) ***Omnium Genomic Viewer*** is now ready to be started by double-clicking 
+     on the desktop icon. Gnome users are aware that Gnome does not offer icons
+     on the desktop. The program can be started by running the script
       
-  `./GenomicViewer_linux.sh`
+  `./OmniumGenomicViewer_linux.sh`
      
   in the chosen installation directory.
 
@@ -179,12 +179,12 @@ or contacting us [directly](mailto:sara.lago@eurac.edu).
 <summary>&nbsp;</summary>
 
 
-1. Ensure you meet all the [prerequisites](../README.md#installation) for a successful
-***Genomic Viewer*** installation. Here is a checklist:
+1. Ensure you meet all the [prerequisites](../README.md#installation) for a 
+  successful ***Omnium Genomic Viewer*** installation. Here is a checklist:
 
   - Docker is installed. ✅
 
-  - You have downloaded ***Genomic Viewer*** release for macOS
+  - You have downloaded ***Omnium Genomic Viewer*** release for macOS
     (see step 2 below). ✅
 
   For users without administrator privileges Docker can be installed as follows:
@@ -203,10 +203,10 @@ or contacting us [directly](mailto:sara.lago@eurac.edu).
 
 <img src="GV_docker_configuration_noroot_macos.png" width="80%"/>
 
-2. Download ***Genomic Viewer*** installer from GitHub:
+2. Download ***Omnium Genomic Viewer*** installer from GitHub:
 
   i) Go to the [releases](https://github.com/EuracBiomedicalResearch/genomic_viewer/releases)
-     page of the ***Genomic Viewer*** GitHub repository.
+     page of the ***Omnium Genomic Viewer*** GitHub repository.
 
 <img src="GV_github_release.png" width="80%"/>
 
@@ -216,12 +216,12 @@ or contacting us [directly](mailto:sara.lago@eurac.edu).
 <img src="GV_installer_down_macos.png" width="80%"/>
 
 
-3. Launch ***Genomic Viewer*** directly:
+3. Launch ***Omnium Genomic Viewer*** directly:
 
-  i) Once download has completed, extract the `genomicviewer-run-macos.zip` to
+  i) Once download has completed, extract the `omniumGV-run-macos.zip` to
      the desired location.
 
-  ii) Right click on `genomicviewer-run-macos` extracted directory and choose
+  ii) Right click on `omniumGV-run-macos` extracted directory and choose
       `Services > New Terminal at Folder`.
 
 <img src="GV_run_macOS.png" width="80%"/>
@@ -238,8 +238,8 @@ or contacting us [directly](mailto:sara.lago@eurac.edu).
 <img src="GV_terminal_settings.png" width="80%"/>
 
 
-  iii) If you are running ***Genomic Viewer*** without root privileges export
-       Docker binaries to `PATH` by typing:
+  iii) If you are running ***Omnium Genomic Viewer*** without root privileges 
+       export Docker binaries to `PATH` by typing:
 
     export PATH="$HOME/.docker/bin:$PATH"
 
@@ -247,14 +247,14 @@ or contacting us [directly](mailto:sara.lago@eurac.edu).
 
   iv) Type the following command in Terminal `docker compose up`.
        This will pull the docker image if not already present, or directly run
-       ***Genomic Viewer*** application.
+       ***Omnium Genomic Viewer*** application.
 
   <img src="GV_docker_compose.png" width="80%"/>
 
 
   v) Once loading is finished and the following link appears in Terminal
       `http://0.0.0.0:8180`, copy and paste it in a browser window to use the
-      ***Genomic Viewer*** application.
+      ***Omnium Genomic Viewer*** application.
       If it does not work on your platform, you can use `http://127.0.0.1:8180` or
       `http://localhost:8180`
 
