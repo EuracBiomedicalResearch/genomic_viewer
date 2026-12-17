@@ -464,7 +464,7 @@ plotgardener.shiny.function <- function(bw.file,
             fill = as.character(c(paletteer_d("ggthemr::flat"), paletteer_d("ggthemes::Nuriel_Stone"))[1:length(unique(read_delim(cat.file[i], "\t", col_names = T, show_col_types = F)$category))]),
             border = FALSE, x = x.pos, y = paste(-cat.h, "b", sep = ""),
             width = 1.5, height = cat.h, just = c("left", "top"),
-            default.units = "cm", fontsize = 10*(conv+0.2)) )
+            default.units = "cm", fontsize = 10*(conv+0.1)) )
       }
 
       ## Increment x axis position

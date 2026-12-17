@@ -704,7 +704,7 @@ ui <- suppressWarnings(page_sidebar(
                            # GO button circos
                            actionButton("run.stat6", label = tagList(icon("play"), " Run"), class = "run-button", width = "12%"),
                            card(full_screen = T, class = "border-0 shadow-none plot-card",
-                                imageOutput("circos", width = "auto", height = 600, inline = T) %>% withSpinner()), verbatimTextOutput('warn.message6')),
+                                imageOutput("circos", width = "auto", height = "auto", inline = T) %>% withSpinner()), verbatimTextOutput('warn.message6')),
                   # print circular hierarchy plot for categories
                   fluidRow(h6(tags$b("Categorical classification")),tags$hr(),
                            # GO button circular hierarchy
@@ -1159,7 +1159,17 @@ server <- function(input, output, session) {
 
   output$current.ref <- renderUI({
     if (!show.ref.message()) return(NULL)
-    div("The current reference genome is: ", tags$strong(input$ref.genome), tags$br(), tags$em("Press Go to continue or choose the correct reference"))
+    div(
+      "The current reference genome is: ",
+      tags$strong(input$ref.genome),
+      tags$div(
+        style = "text-align: center; margin-top: 250px;",
+          tags$span(
+            "Press", tags$br(),  tags$strong("Go", style = "font-size: 45px;"), tags$br(), "for your first visualization.",
+            style = "font-size: 35px; font-weight: bold;"
+          )
+      )
+    )
   })
 
   ##---------------------- Output genomic view plot:
@@ -1913,8 +1923,8 @@ server <- function(input, output, session) {
     genes.hgnc <- genes.hgnc()
     if(!is.null(vals6$bedpe.file) & length(vals6$bedpe.file) > 0){
       outfile2 <- tempfile(fileext='.png')
-      h = function() {if (isTRUE(input$annotation_fullscreen)) 1200 else 800}
-      w = function() {if (isTRUE(input$annotation_fullscreen)) 900 else 600}
+      h = function() {if (isTRUE(input$annotation_fullscreen)) 1200 else 795}
+      w = function() {if (isTRUE(input$annotation_fullscreen)) 975 else 775}
       png(outfile2, width = w(), height = h(), res = 120)
       QUIET(circos.function(bedpe.file = vals6$bedpe.file,
                             chromosome = vals6$chr,
@@ -2158,7 +2168,7 @@ server <- function(input, output, session) {
       coord <- gsub(" ", "", coord) # remove eventual white spaces
     }
   })
-  # if there is a coord file update the list from which the used can select
+  # if there is a coord file update the list from which the user can select
   observeEvent(coord(), {
     coord <- coord()
     updateSelectizeInput(session = getDefaultReactiveDomain(), "select", selected = coord[1], choices = coord, options = list(maxOptions = 20, dropdownParent = 'body'), server = TRUE)
@@ -2176,6 +2186,7 @@ server <- function(input, output, session) {
       updateTextInput(session = getDefaultReactiveDomain(), "chr", value = gsub("chr", "", pass.coord[1]))
       updateNumericInput(session = getDefaultReactiveDomain(), "chrstart", value = as.numeric(pass.coord[2]))
       updateNumericInput(session = getDefaultReactiveDomain(), "chrend", value = as.numeric(pass.coord[3]))
+      shinyjs::delay(100, shinyjs::click("go"))
     }
   })
 
@@ -2545,6 +2556,7 @@ server <- function(input, output, session) {
       } else if (fmt == "jpg") {
         jpeg(file, width =3200, height=2500, res = 300 )
       }
+      suppressWarnings(
       plotgardener.shiny.function(bw.file = bw.file(),
                                   hic.file = hic.file(),
                                   bed.file = bed.file(),
@@ -2568,6 +2580,7 @@ server <- function(input, output, session) {
                                   genome = gsub( " .*", "", input$ref.genome),
                                   cytoband = Cytoband(),
                                   ideogram = reactiveIdeogram())
+      )
       dev.off()
 
       # Tell user the plot has been saved

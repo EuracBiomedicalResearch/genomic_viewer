@@ -32,7 +32,7 @@ basic_statistics_genome_tracks <- function(bed.file, bed.names, chr, Start, End,
 
   # Summarize peaks numbers in a data frame
   peaks.nr.df <- data.frame(peaks.nr = c(peaks.nr, peaks.nr.sel),
-                            category = c(rep("total", length(peaks.nr)), rep("selected", length(peaks.nr.sel))),
+                            category = c(rep("Total", length(peaks.nr)), rep("Selected", length(peaks.nr.sel))),
                             names = bed.names)
   # Generate plot of total peaks nr
   plot.bed.tot <- ggplot(peaks.nr.df, aes(x = names, y = peaks.nr)) +
@@ -117,15 +117,16 @@ overlap_upset_plot <- function(peaklist,
                               fill=0)
 
   base_annotations <- list(
-    'Intersection size'=ComplexUpset::intersection_size(),
+    'Intersection size'=ComplexUpset::intersection_size() + xlab("Intersection"),
     'Intersection ratio'=ComplexUpset::intersection_ratio(
-      text_mapping=ggplot2::aes(label=!!ComplexUpset::upset_text_percentage())
-    )
+    text_mapping=ggplot2::aes(label=!!ComplexUpset::upset_text_percentage())) + xlab("Intersection")
   )
   plt <- ComplexUpset::upset(data = overlap_df,
                              intersect = peaklist_names,
                              themes = theme(axis.title.x = element_blank()),
-                             base_annotations = base_annotations)
+                             base_annotations = base_annotations,
+                             name = "Group",
+                             set_sizes = upset_set_size() + labs(x = "Group"))
   report_time(t1 = t1,
               func="overlap_upset_plot",
               verbose = FALSE)
@@ -247,9 +248,9 @@ peaks_intersection_venn_function <- function(bed.file, bed.names, bedpe.file, be
   }
 
   if(length(peaklist) > 1 & length(peaklist2) > 1){
-    ggpubr::ggarrange(ups$plot, ups2$plot, ncol = 2, nrow=1, labels = c("total", "selected"))
+    ggpubr::ggarrange(ups$plot, ups2$plot, ncol = 2, nrow=1, labels = c("Total", "Selected"))
   } else if(length(peaklist) > 1 & length(peaklist2) <=1){
-    ggpubr::ggarrange(ups$plot, ncol = 2, nrow=1, labels = c("total"))
+    ggpubr::ggarrange(ups$plot, ncol = 2, nrow=1, labels = c("Total"))
   }
   # End of function
 }
@@ -579,7 +580,7 @@ categorical.pie.function <- function(cat.file, cat.names, chr, Start, End){
     # generate column with percentages
     vertices.df$perc <- as.data.frame(round(prop.table(table(cat.file.r$category))*100, 0))$Freq
     # Add group to be displayed as bars name
-    vertices.df$group <- c("total")
+    vertices.df$group <- c("Total")
 
     #### For selected region
     # filter the input table based on the selected region
@@ -593,7 +594,7 @@ categorical.pie.function <- function(cat.file, cat.names, chr, Start, End){
       # generate column with percentages
       vertices.sel.df$perc <- as.data.frame(round(prop.table(table(cat.file.sel$category))*100, 0))$Freq
       # Add group to be displayed as bars name
-      vertices.sel.df$group <- c("selected")
+      vertices.sel.df$group <- c("Selected")
       # change colnames
       colnames(vertices.sel.df) <- c("Categories", "Size", "Percentage", "Group")
     } else {
