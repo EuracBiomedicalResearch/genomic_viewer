@@ -1,5 +1,5 @@
 {
-  "name": "genomicviewer-gui-installer",
+  "name": "omniumGV-gui-installer",
   "product": "Omnium Genomic Viewer",
   "version": "1.2.0",
   "description": "Shiny based app for the visualization and basic analysis of NGS data.",
