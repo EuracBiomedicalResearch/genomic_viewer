@@ -595,13 +595,13 @@ ipcMain.handle('remove-app-data', async () => {
 } else {
   // macOS
   if (process.platform === 'darwin') {
-    const libData = path.join(os.homedir(), 'Library', 'Application Support', 'genomicviewer-gui-installer');
+    const libData = path.join(os.homedir(), 'Library', 'Application Support', 'omniumGV-gui-installer');
     try { fs.rmSync(libData, { recursive: true, force: true }); } catch {}
   }
 
   // Linux
   if (process.platform === 'linux') {
-    const localData = path.join(os.homedir(), '.local', 'share', 'genomicviewer-gui-installer');
+    const localData = path.join(os.homedir(), '.local', 'share', 'omniumGV-gui-installer');
     try { fs.rmSync(localData, { recursive: true, force: true }); } catch {}
   }
 
