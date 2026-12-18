@@ -5,7 +5,7 @@ The table below reports all the operating systems (OS) and coupled Docker versio
 that were tested for compatibility with ***Omnium Genomic Viewer***.
 
 
-Last update: 03/08/2026
+Last update: 2026-12-18
 
 | Operating System                 | Docker Desktop | Docker engine | WSL  | WSL distribution |
 |----------------------------------|----------------|---------------|------|------------------|
