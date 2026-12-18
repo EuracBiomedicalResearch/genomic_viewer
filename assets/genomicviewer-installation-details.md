@@ -139,7 +139,7 @@ or contacting us [directly](mailto:sara.lago@eurac.edu).
   i) Start installer. Be sure the app image is executable (`chmod 755` command) 
      and run the installer with 
      
-     ./omniumGV-gui-installer-x86_64.AppImage
+     `./omniumGV-gui-installer-x86_64.AppImage`
 
   ii. Select `Start Installation` from the installation wizard and inspect the 
       log messages for any installation issue or required action.
@@ -162,7 +162,7 @@ or contacting us [directly](mailto:sara.lago@eurac.edu).
      on the desktop icon. Gnome users are aware that Gnome does not offer icons
      on the desktop. The program can be started by running the script
       
-  `./OmniumGenomicViewer_linux.sh`
+     `./OmniumGenomicViewer_linux.sh`
      
   in the chosen installation directory.
 
@@ -241,7 +241,7 @@ or contacting us [directly](mailto:sara.lago@eurac.edu).
   iii) If you are running ***Omnium Genomic Viewer*** without root privileges 
        export Docker binaries to `PATH` by typing:
 
-    export PATH="$HOME/.docker/bin:$PATH"
+       `export PATH="$HOME/.docker/bin:$PATH"`
 
    Otherwise skip this step.
 
