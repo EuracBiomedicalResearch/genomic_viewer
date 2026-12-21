@@ -513,7 +513,7 @@ areas: left and right sidebar and the central window.
 <details open>
 <summary>Reference genome</summary>
 
-### Update configuration file
+### Change of configuration file
 
 The application starts with reading the pre-installed configuration file
 `OmniumGV_tutorial_config.yml`, located in the `data` subdirectory of the 
@@ -521,11 +521,16 @@ directory chosen during installation. This is for convenience for first time
 users. If this file is not present, an empty configuration template is created
 and stored as `data/empty_config.yml`. This can then be used as a start for 
 creating new visualizations. If any other config file is already present on
-the local computer, it can be loaded by pressing the `Update configuration file`
-button. After the new configuration file has been read, one has to validate it
+the local computer, it can be loaded by pressing the `Upload configuration file`
+button. 
+
+<img src="GV_upload_configuration_file.png" 
+     alt="OGV button for uploading another config file." width="25%">
+
+After the new configuration file has been read, one has to validate it
 by pressing the `Validate configuration` button. Any configuration errors will
 be displayed. After successful validation, the app is ready for visualization
-and exploration. The text in the configuration file's `note` key is shown and if
+and exploration: The text in the configuration file's `note` key is shown and if
 there is a dedicated file for regions of interest (keys `reg.dir` and
 `reg.file`), the first entry of this file will automatically be displayed. In
 the absence of this file, an empty central window with further instructions will
