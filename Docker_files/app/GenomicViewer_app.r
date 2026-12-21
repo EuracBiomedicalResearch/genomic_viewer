@@ -2029,7 +2029,7 @@ server <- function(input, output, session) {
                                     Chr = vals5$chr,
                                     start = vals5$start,
                                     end = vals5$end,
-                                    sign.p = 10e-8,
+                                    sign.p = 5e-8,
                                     chr.len.df = chrom.cen.df(),
                                     gwas.names = vals5$gwas.names[which(file.size(gwas.file()) < 800e+06)],
                                     genome = gsub( " .*", "", input$ref.genome)))
