@@ -520,9 +520,10 @@ The application starts with reading the pre-installed configuration file
 directory chosen during installation. This is for convenience for first time 
 users. If this file is not present, an empty configuration template is created
 and stored as `data/empty_config.yml`. This can then be used as a start for 
-creating new visualizations. If any other config file is already present on
-the local computer, it can be loaded by pressing the `Upload configuration file`
-button. 
+creating new visualizations. Best practice is to rename it, as otherwise the
+file is overwritten on the next startup of the program. If any other config file
+is already present on the local computer, it can be loaded by pressing the
+`Upload configuration file` button.
 
 <img src="GV_upload_configuration_file.png" 
      alt="OGV button for uploading another config file." width="25%">
