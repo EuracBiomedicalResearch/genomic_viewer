@@ -2275,9 +2275,12 @@ server <- function(input, output, session) {
   ################################## ACTIONS ON THE COORDINATES FROM THE USER DEFINED LIST ###############################
 
   # initialize coordinates list based on user selection
-  coord.list <- reactiveVal(
-    value = startup.data$saved.coord
-  )
+  coord.list <- reactiveVal(NULL)
+  observeEvent(saved.coord(), {
+    coord.list(saved.coord())
+    updateSelectizeInput(session = getDefaultReactiveDomain(), "select", selected = saved.coord()[1], choices = saved.coord(), options = list(maxOptions = 20, dropdownParent = "body"), server = TRUE)
+  }, ignoreInit = FALSE)
+  
   #print(coord.list)
   observeEvent(input$upload.coord, {
     user.coord <- coord.list(coord())
@@ -2287,7 +2290,9 @@ server <- function(input, output, session) {
   # Reset user defined region table
   observeEvent(input$reset.user.coord, {
     reset("upload.coord")
-    updateSelectizeInput(session = getDefaultReactiveDomain(), "select", selected = "", choices = startup.data$saved.coord, options = list(maxOptions = 20, dropdownParent = 'body'), server = TRUE)
+    added.coord(NULL)
+    coord.list(saved.coord())
+    updateSelectizeInput(session = getDefaultReactiveDomain(), "select", selected = "", choices = saved.coord(), options = list(maxOptions = 20, dropdownParent = 'body'), server = TRUE)
   })
 
   #####----------------- ADD visualized coordinates to coordinates list
@@ -2325,6 +2330,9 @@ server <- function(input, output, session) {
       return("")
     }
   })
+  
+  ## Reactivo to store new coords
+  added.coord <- reactiveVal(NULL)
 
   ## Add coordinates to Selectize drop-down list
   ### Aggiungerle solo se non é giá presente la stessa coordinata
@@ -2332,13 +2340,19 @@ server <- function(input, output, session) {
     chrNew <- chrNew()
     chrstartNew <- chrstartNew()
     chrendNew <- chrendNew()
-    coord.list <- coord.list()
-    coord.new <- c(coord.list, paste(paste("chr", chrNew, sep=""), chrstartNew, chrendNew, sep=":"))
-    #print(coord.new)
-    if (isEmpty(grep(coord.new[length(coord.new)], coord.list))){
-      # updateSelectizeInput(session = getDefaultReactiveDomain(), "select", selected = "", choices = coord.new, options = list(maxOptions = 20, plugins = list("remove_button")), server = TRUE)
-      coord.list(coord.new)
+    coord.list.current <- coord.list()
+    coord.base <- paste(paste0("chr", chrNew), chrstartNew, chrendNew, sep = ":")
+    already.exists <- any(coord.list.current == coord.base | startsWith(coord.list.current, paste0(coord.base, ":")))
+    if (!already.exists) {
+      added.coord(coord.base)
+      coord.list(c(coord.list.current, coord.base))
     }
+    #coord.new <- c(coord.list, paste(paste("chr", chrNew, sep=""), chrstartNew, chrendNew, sep=":"))
+    #print(coord.new)
+    #if (isEmpty(grep(coord.new[length(coord.new)], coord.list))){
+      # updateSelectizeInput(session = getDefaultReactiveDomain(), "select", selected = "", choices = coord.new, options = list(maxOptions = 20, plugins = list("remove_button")), server = TRUE)
+    #  coord.list(coord.new)
+    #}
   })
 
   ## Add reference genome and name to selected genomic range through a pop-up window
@@ -2371,14 +2385,20 @@ server <- function(input, output, session) {
   # remove the modal. If not show another modal, but this time with a failure
   # message.
   observeEvent(input$ok, {
-    coord.list <- coord.list()
+    current.coord <- added.coord()
+    current.list <- coord.list()
     refgenNew <- refgenNew()
+    region.name <- trimws(input$region.name)
     # Check that data object exists and is data frame.
-    if (!is.null(input$region.name) && str_count(coord.list[grep(coord.list[length(coord.list)], coord.list)], ":") < 3){
-      vals$data <- input$region.name
-      coord.list[length(coord.list)] <- paste(coord.list[length(coord.list)], refgenNew, vals$data, sep=":")
-      updateSelectizeInput(session = getDefaultReactiveDomain(), "select", selected = "", choices = coord.list, options = list(maxOptions = 20, plugins = list("remove_button")), server = TRUE)
-      coord.list(coord.list)
+    if (!is.null(input$region.name) && str_count(current.list[grep(current.list[length(current.list)], current.list)], ":") < 3){
+      idx <- which(current.list == current.coord)
+      current.list[idx] <- paste(current.coord, refgenNew, region.name, sep = ":")
+      coord.list(current.list)
+      #vals$data <- input$region.name
+      #coord.list[length(coord.list)] <- paste(coord.list[length(coord.list)], refgenNew, vals$data, sep=":")
+      updateSelectizeInput(session = getDefaultReactiveDomain(), "select", selected = "", choices = current.list, options = list(maxOptions = 20, plugins = list("remove_button")), server = TRUE)
+      #coord.list(coord.list)
+      added.coord(NULL)
       removeModal()
     } else {
       showModal(dataModal(failed = TRUE))
@@ -2410,7 +2430,9 @@ server <- function(input, output, session) {
     chrstartRem <- chrstartRem()
     chrendRem <- chrendRem()
     coord.list <- coord.list()
-    coord.new <- c(coord.list[coord.list != grep(paste(paste("chr", chrRem, sep=""), chrstartRem, chrendRem, sep=":"), coord.list, value = T)])
+    coord.to.remove <- paste(paste0("chr", chrRem), chrstartRem, chrendRem, sep = ":")
+    coord.new <- coord.list[!startsWith(coord.list, paste0(coord.to.remove, ":")) & coord.list != coord.to.remove]
+    #coord.new <- c(coord.list[coord.list != grep(paste(paste("chr", chrRem, sep=""), chrstartRem, chrendRem, sep=":"), coord.list, value = T)])
     #print(coord.new)
 
     updateSelectizeInput(session = getDefaultReactiveDomain(), "select", selected = "", choices = coord.new, options = list(maxOptions = 20, plugins = list("remove_button")), server = TRUE)
