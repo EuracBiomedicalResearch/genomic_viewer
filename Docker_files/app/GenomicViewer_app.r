@@ -392,8 +392,22 @@ ui <- suppressWarnings(page_sidebar(
                   "mm39 (GRCm39 - M. musculus)"),
                 selectize = F,
                 selected = RefGenome ),
-
+    
     card(tags$b("Insert coordinates:", style = "font-size: 90%; text-align:center"),
+         # track manual coords changes
+         tags$script(HTML("
+          $(document).on('change', '#chrstart, #chrend', function() {
+            Shiny.setInputValue(
+              'manual_coordinate_edit',
+              {
+                input: this.id,
+                value: $(this).val(),
+                timestamp: Date.now()
+              },
+              {priority: 'event'}
+            );
+          });
+        ")),
          # Chr
          tags$style(HTML(".selectize-dropdown-content {max-height: 100px !important;  /* ~5 items */
                                                     overflow-y: auto !important;   /* enable scrolling */
@@ -1071,6 +1085,13 @@ server <- function(input, output, session) {
 
 
   ##---------------------- Establish reactive events
+  # distinguish manual coord change from programmatic
+  auto.go.click <- reactiveVal(FALSE)
+  manual.coords.changed <- reactiveVal(FALSE)
+  observeEvent(input$manual_coordinate_edit, {
+    manual.coords.changed(TRUE)
+  })
+  
   reactiveChr <- eventReactive(input$go, {
     if (is.null(input$chr) | input$chr == "") {
       showModal(
@@ -1148,13 +1169,21 @@ server <- function(input, output, session) {
   show.ref.message <- reactiveVal(TRUE)
 
   observeEvent(input$go, {
+    if (!auto.go.click() && manual.coords.changed()) {
+      updateSelectizeInput(session = getDefaultReactiveDomain(), "gene.search", selected = "")
+      updateSelectizeInput(session = getDefaultReactiveDomain(), "select", selected = "")
+    }
+    manual.coords.changed(FALSE)
+    auto.go.click(FALSE)
     plot.ready(TRUE)
     show.ref.message(FALSE)
-  })
+  }, ignoreInit = TRUE)
 
   observeEvent(input$ref.genome, {
     plot.ready(FALSE)
     show.ref.message(TRUE)
+    reset.gene.search(TRUE)
+    reset.load.coord(TRUE)
   })
 
   output$current.ref <- renderUI({
@@ -1409,6 +1438,15 @@ server <- function(input, output, session) {
   )
 
   ##-------------------- Zooming when click on zoom buttons:
+  ## Set reset function for Zoom section
+  reset.upon.zoom <- reactiveVal(FALSE)
+  observeEvent(reset.upon.zoom(), {
+    req(reset.upon.zoom())
+    updateSelectizeInput(session = getDefaultReactiveDomain(), "gene.search", selected = "")
+    updateSelectizeInput(session = getDefaultReactiveDomain(), "select", selected = "")
+    reset.upon.zoom(FALSE)
+  })
+  
   ########## ZOOM-OUT
   ## Zoom out 2x
   observe({
@@ -1422,6 +1460,8 @@ server <- function(input, output, session) {
     if ( input$chrend + zoom > chrom.cen.df$chr.len[which(chrom.cen.df$chr == paste("chr", input$chr, sep=""))]){
       e <- updateNumericInput(getDefaultReactiveDomain(), "chrend", value = chrom.cen.df$chr.len[which(chrom.cen.df$chr == paste("chr", input$chr, sep=""))]) }
     # Automatically trigger the Go button after 100 ms
+    reset.upon.zoom(TRUE)
+    auto.go.click(TRUE)
     shinyjs::delay(100, shinyjs::click("go"))
   }) %>%  bindEvent(input$z2out)
   ## Zoom out 5x
@@ -1436,6 +1476,8 @@ server <- function(input, output, session) {
     if ( input$chrend + zoom > chrom.cen.df$chr.len[which(chrom.cen.df$chr == paste("chr", input$chr, sep=""))]){
       e <- updateNumericInput(getDefaultReactiveDomain(), "chrend", value = chrom.cen.df$chr.len[which(chrom.cen.df$chr == paste("chr", input$chr, sep=""))]) }
     # Automatically trigger the Go button after 100 ms
+    reset.upon.zoom(TRUE)
+    auto.go.click(TRUE)
     shinyjs::delay(100, shinyjs::click("go"))
   }) %>%  bindEvent(input$z5out)
   ## Zoom out 10x
@@ -1450,6 +1492,8 @@ server <- function(input, output, session) {
     if ( input$chrend + zoom > chrom.cen.df$chr.len[which(chrom.cen.df$chr == paste("chr", input$chr, sep=""))]){
       e <- updateNumericInput(getDefaultReactiveDomain(), "chrend", value = chrom.cen.df$chr.len[which(chrom.cen.df$chr == paste("chr", input$chr, sep=""))]) }
     # Automatically trigger the Go button after 100 ms
+    reset.upon.zoom(TRUE)
+    auto.go.click(TRUE)
     shinyjs::delay(100, shinyjs::click("go"))
   }) %>%  bindEvent(input$z10out)
 
@@ -1466,6 +1510,8 @@ server <- function(input, output, session) {
       s <-  updateNumericInput(getDefaultReactiveDomain(), "chrstart", value = input$chrstart)
       e <- updateNumericInput(getDefaultReactiveDomain(), "chrend", value = input$chrstart + 500) }
     # Automatically trigger the Go button after 100 ms
+    reset.upon.zoom(TRUE)
+    auto.go.click(TRUE)
     shinyjs::delay(100, shinyjs::click("go"))
   }) %>%  bindEvent(input$z2in)
   ## Zoom out 5x
@@ -1480,6 +1526,8 @@ server <- function(input, output, session) {
       s <-  updateNumericInput(getDefaultReactiveDomain(), "chrstart", value = input$chrstart)
       e <- updateNumericInput(getDefaultReactiveDomain(), "chrend", value = input$chrstart + 500) }
     # Automatically trigger the Go button after 100 ms
+    reset.upon.zoom(TRUE)
+    auto.go.click(TRUE)
     shinyjs::delay(100, shinyjs::click("go"))
   }) %>%  bindEvent(input$z5in)
   ## Zoom out 10x
@@ -1494,6 +1542,8 @@ server <- function(input, output, session) {
       s <-  updateNumericInput(getDefaultReactiveDomain(), "chrstart", value = input$chrstart)
       e <- updateNumericInput(getDefaultReactiveDomain(), "chrend", value = input$chrstart + 500) }
     # Automatically trigger the Go button after 100 ms
+    reset.upon.zoom(TRUE)
+    auto.go.click(TRUE)
     shinyjs::delay(100, shinyjs::click("go"))
   }) %>%  bindEvent(input$z10in)
 
@@ -1510,6 +1560,8 @@ server <- function(input, output, session) {
       s <- updateNumericInput(getDefaultReactiveDomain(), "chrstart", value = 1)
     }
     # Automatically trigger the Go button after 100 ms
+    reset.upon.zoom(TRUE)
+    auto.go.click(TRUE)
     shinyjs::delay(100, shinyjs::click("go"))
   }) %>%  bindEvent(input$leftscroll)
 
@@ -1524,6 +1576,8 @@ server <- function(input, output, session) {
       e <- updateNumericInput(getDefaultReactiveDomain(), "chrstart", value = chrom.cen.df$chr.len[which(chrom.cen.df$chr == paste("chr", input$chr, sep=""))])
     }
     # Automatically trigger the Go button after 100 ms
+    reset.upon.zoom(TRUE)
+    auto.go.click(TRUE)
     shinyjs::delay(100, shinyjs::click("go"))
   }) %>%  bindEvent(input$rightscroll)
 
@@ -1545,6 +1599,8 @@ server <- function(input, output, session) {
       s <-  updateNumericInput(getDefaultReactiveDomain(), "chrstart", value = input$chrstart)
       e <- updateNumericInput(getDefaultReactiveDomain(), "chrend", value = input$chrstart + 500) }
     # Automatically trigger the Go button after 100 ms
+    reset.upon.zoom(TRUE)
+    auto.go.click(TRUE)
     shinyjs::delay(100, shinyjs::click("go"))
 
     session$resetBrush("plot_brush")
@@ -2025,14 +2081,14 @@ server <- function(input, output, session) {
   })
   output$manhattan <- renderPlot({
     if(!is.null(vals5$gwas.file) & length(vals5$gwas.file) > 0){
-      QUIET(manhattan.plot.function(gwas.file = vals5$gwas.file,
+      suppressWarnings(QUIET(manhattan.plot.function(gwas.file = vals5$gwas.file,
                                     Chr = vals5$chr,
                                     start = vals5$start,
                                     end = vals5$end,
                                     sign.p = 5e-8,
                                     chr.len.df = chrom.cen.df(),
                                     gwas.names = vals5$gwas.names[which(file.size(gwas.file()) < 800e+06)],
-                                    genome = gsub( " .*", "", input$ref.genome)))
+                                    genome = gsub( " .*", "", input$ref.genome))))
     }
   }, res = 100,
   height = function() {
@@ -2091,13 +2147,25 @@ server <- function(input, output, session) {
         updateTextInput(session = getDefaultReactiveDomain(), "chr", value = gsub("chr", "", chrom.cen.df$chr[x2$x]))
         updateNumericInput(session = getDefaultReactiveDomain(), "chrstart", value = 1)
         updateNumericInput(session = getDefaultReactiveDomain(), "chrend", value = chrom.cen.df$chr.len[which(chrom.cen.df$chr == chrom.cen.df$chr[x2$x])])
+        reset.gene.search(TRUE)
+        reset.load.coord(TRUE)
       }
+      auto.go.click(TRUE)
       shinyjs::delay(100, shinyjs::click("go"))
     }
   })
   ##--------------------- END OF Chromosome plot and additional options
 
   ##------------------------ Search by gene
+  
+  reset.gene.search <- reactiveVal(FALSE)
+  observeEvent(reset.gene.search(), {
+    req(reset.gene.search())
+    manual.coords.changed(FALSE)
+    updateSelectizeInput(session = getDefaultReactiveDomain(), "gene.search", selected = "")
+    reset.gene.search(FALSE)
+  })
+
 
   gene.names <- reactive({
     if (!input$gene.search == ""){
@@ -2118,7 +2186,10 @@ server <- function(input, output, session) {
       updateTextInput(session = getDefaultReactiveDomain(), "chr", value = genes.hgnc$chromosome_name[which(genes.hgnc$gene_symbol == input$gene.search)])
       updateNumericInput(session = getDefaultReactiveDomain(), "chrstart", value = genes.hgnc$start_position[which(genes.hgnc$gene_symbol == input$gene.search)])
       updateNumericInput(session = getDefaultReactiveDomain(), "chrend", value = genes.hgnc$end_position[which(genes.hgnc$gene_symbol == input$gene.search)])
+      reset.load.coord(TRUE)
+      auto.go.click(TRUE)
       shinyjs::delay(100, shinyjs::click("go"))
+
     }
   })
   ##------------------------ END OF Search by gene
@@ -2137,6 +2208,15 @@ server <- function(input, output, session) {
 
   ##----------------------- User selected coordiates REGION TABLE
   ##----------------------- START OF User selected coordinates REGION TABLE
+  
+  reset.load.coord <- reactiveVal(FALSE)
+  observeEvent(reset.load.coord(), {
+    req(reset.load.coord())
+    manual.coords.changed(FALSE)
+    updateSelectizeInput(session = getDefaultReactiveDomain(), "select", selected = "")
+    reset.load.coord(FALSE)
+  })
+  
   coord <- reactive({
     if (!is.null(saved.coord()) & is.null(input$upload.coord)) {
       coord <- saved.coord()
@@ -2186,6 +2266,8 @@ server <- function(input, output, session) {
       updateTextInput(session = getDefaultReactiveDomain(), "chr", value = gsub("chr", "", pass.coord[1]))
       updateNumericInput(session = getDefaultReactiveDomain(), "chrstart", value = as.numeric(pass.coord[2]))
       updateNumericInput(session = getDefaultReactiveDomain(), "chrend", value = as.numeric(pass.coord[3]))
+      reset.gene.search(TRUE)
+      auto.go.click(TRUE)
       shinyjs::delay(100, shinyjs::click("go"))
     }
   })
