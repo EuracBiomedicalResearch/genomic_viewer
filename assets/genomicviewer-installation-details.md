@@ -45,7 +45,9 @@ or contacting us [directly](mailto:sara.lago@eurac.edu).
 2. Download ***Omnium Genomic Viewer*** installer from GitHub:
 
   i) Go to the [releases](https://github.com/EuracBiomedicalResearch/genomic_viewer/releases)
-     page of the ***Omnium Genomic Viewer*** GitHub repository.
+     page of the ***Omnium Genomic Viewer*** GitHub repository and get the 
+     latest release (highest version number, usually ranks top in the release 
+     list).
 
 <img src="GV_github_release.png" width="80%"/>
 
@@ -124,7 +126,9 @@ or contacting us [directly](mailto:sara.lago@eurac.edu).
 3. Download ***Omnium Genomic Viewer*** installer from GitHub:
 
   i) Go to the [releases](https://github.com/EuracBiomedicalResearch/genomic_viewer/releases)
-     page of the ***Omnium Genomic Viewer*** GitHub repository.
+     page of the ***Omnium Genomic Viewer*** GitHub repository and get the 
+     latest release (highest version number, usually ranks top in the release 
+     list).
 
 <img src="GV_github_release.png" width="80%"/>
 
@@ -206,7 +210,9 @@ or contacting us [directly](mailto:sara.lago@eurac.edu).
 2. Download ***Omnium Genomic Viewer*** installer from GitHub:
 
   i) Go to the [releases](https://github.com/EuracBiomedicalResearch/genomic_viewer/releases)
-     page of the ***Omnium Genomic Viewer*** GitHub repository.
+     page of the ***Omnium Genomic Viewer*** GitHub repository and get the 
+     latest release (highest version number, usually ranks top in the release 
+     list).
 
 <img src="GV_github_release.png" width="80%"/>
 
