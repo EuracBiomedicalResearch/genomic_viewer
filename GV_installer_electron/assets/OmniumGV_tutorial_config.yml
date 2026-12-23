@@ -9,13 +9,16 @@
 #   with the same number of entries as listed in X.files. These are the labels
 #   shown in the data tracks. Must be the empty string if X.file is empty.
 
-# Genomic Viewer is always using "default" section.
+# Omnium Genomic Viewer is always using "default" section.
 default:
 
   # Root directory of all data files and subdirectories. The directory has
   # been set during installation and is mapped to this name, but subdirectories
   # can be created within "data".
   data.dir: "data"
+
+  # Reference genome (choose one among: "hg19", "hg38", "T2T", "mm10", "mm39")
+  ref.genome: "hg38"
 
   # bigWig directory
   bw.dir: "GSE212908_RAW_ATAC_bigwig"
@@ -27,13 +30,13 @@ default:
   bedpe.file: "GSM6560960_mustache_0.1_0.2_out.diffloops_in_cortex_2_chr5.bedpe"
   bedpe.names: ["HiC arches"]
   # BED files section.
-  bed.dir: "GSE212908_ATAC_peaks"
-  bed.file: "GSE212908_RAM012_013_015_peak_masterlist_chr5.bed"
+  bed.dir:  "GSE212908_ATAC_peaks" #"ENCODE_H3K27ac_kidney_bam" #
+  bed.file: "GSE212908_RAM012_013_015_peak_masterlist_chr5.bed" #"ENCFF119WEO_sorted.bam" #
   bed.names: ["ATAC peaks"]
   # HiC files section.
   hic.dir: "GSE212910_RAW_HiC"
-  hic.file: "GSM7749626_Cortex_partitioned_donor5_DM_chr5_50000.ginteractions.tsv.short.sorted.hic"
-  hic.names: ["HiC cortex"]
+  hic.file: "GSM7749626_Cortex_partitioned_donor5_DM_chr5_25000.ginteractions.tsv.short.sorted.hic"
+  hic.names: "HiC cortex"
   # GWAS files section.
   gwas.dir: "GWAScatalog_KidneyDisease"
   gwas.file: "26831199-GCST003374-EFO_0003884.h.relocatedCol_chr5.tsv"
@@ -48,10 +51,11 @@ default:
   # interest.
   reg.dir: ""
   reg.file: "Example_region_table.bed"
-  
+
   # Comments to share with collaborators reproducing this working session
-  notes: "This is the <b>demo dataset</b> provided with Genomic Viewer, it is limited to 
-          data on: \n\n
+  notes: "This is the <b>demo dataset</b> provided with Omnium Genomic Viewer,
+          it is limited to data on: \n\n
           - <b>chromosome 5</b>; \n
           - of the <b>human reference genome hg38</b>. \n\n
           Have fun using our app! :)"
+

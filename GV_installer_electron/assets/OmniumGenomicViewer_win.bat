@@ -23,7 +23,7 @@ if errorlevel 1 (
 )
 
 echo Docker is ready.
-echo Starting Genomic Viewer... 
+echo Starting Omnium Genomic Viewer... 
 @echo off
 REM -------- RUN THE SHINY APP -----------
 REM Navigate to the directory of this .bat file

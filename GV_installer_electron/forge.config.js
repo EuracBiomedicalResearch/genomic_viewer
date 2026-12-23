@@ -22,7 +22,7 @@ module.exports = {
       config: {
 		certificateFile: './cert.pfx',
 		certificatePassword: process.env.CERTIFICATE_PASSWORD,
-		name: 'GenomicViewer',
+		name: 'OmniumGenomicViewer',
 		authors: 'Sara Lago - Eurac Research',
         skipCreateDesktopShortcut: true,
         skipCreateStartMenuShortcut: true,
@@ -46,22 +46,11 @@ module.exports = {
 			},
 		},
     },
-	{
-      name: '@electron-forge/maker-rpm',	// Linux Fedora (.rpm)
-      config: {
-        options: {
-          fpm: [
-            "--rpm-sign",
-            "--key=6AE934E9EA6E27DF"
-          ]
-        }
-      }
-	},
     {
       name: '@electron-forge/maker-dmg',         // macOS .dmg
       config: {
-        name: 'GenomicViewer',
-		volumeName: 'GenomicViewer',
+        name: 'Omnium Genomic Viewer',
+		volumeName: 'Omnium Genomic Viewer',
       },
 	  arch: ['x64', 'arm64'], // to allow both macos architectures
     },

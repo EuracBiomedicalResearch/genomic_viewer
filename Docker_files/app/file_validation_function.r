@@ -46,7 +46,7 @@ checkExtension <- function(path, extensions) {
 
     return(
       sprintf("Expected extension: %s",
-        paste(extensions, collapse = ", ")
+              paste(extensions, collapse = ", ")
       )
     )
   }

@@ -28,7 +28,7 @@ until docker info &>/dev/null; do
 done
 
 echo "Docker is ready."
-echo "Starting Genomic Viewer..."
+echo "Starting Omnium Genomic Viewer..."
 
 # -------- RUN THE SHINY APP -----------
 # Navigate to the directory of this script .sh
@@ -54,7 +54,7 @@ while true; do
         if ! docker ps --filter "ancestor=sarlago/shiny-docker-genomicviewer2" \
             --format '{{.ID}}' | grep -q .; then
             GV_ERROR=1
-            echo "Genomic Viewer failed during startup. Waiting silently..."
+            echo "Omnium Genomic Viewer failed during startup. Waiting silently..."
         fi
     fi
 	    # Get HTTP status code

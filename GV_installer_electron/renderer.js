@@ -161,7 +161,7 @@ await continueInstallation(wslInstalledNow);
     return;
   }
 
-  log(`📁 GenomicViewer startup script saved to: ${location.scriptPath}\n`);
+  log(`📁 Omnium Genomic Viewer startup script saved to: ${location.scriptPath}\n`);
   updateProgressStep('Launcher saved'); // step 3 ok
 
 // Copy config file to user selected directory (step 4)
